@@ -6,8 +6,8 @@ import { conBannerLocal, type CatalogoCategoria } from "@/lib/apariencia";
  * diseñador — sin nicho, testers, combos ni decants/sellados aparte.
  */
 const BASE: { slug: string; orden: number; imagen_url: string | null }[] = [
-  { slug: "Árabes", orden: 0, imagen_url: "/categorias/banner-arabes-3.webp" },
-  { slug: "Diseñador", orden: 1, imagen_url: "/categorias/banner-disenador-2.webp" },
+  { slug: "Árabes", orden: 0, imagen_url: null },
+  { slug: "Diseñador", orden: 1, imagen_url: null },
 ];
 
 export const CATEGORIAS: CatalogoCategoria[] = BASE.map(({ slug, orden, imagen_url }) =>

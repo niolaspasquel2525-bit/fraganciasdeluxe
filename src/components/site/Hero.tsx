@@ -11,7 +11,7 @@ type Slide = {
   eyebrow: string;
   titulo: string;
   texto: string;
-  imagen: string;
+  imagen?: string;
   categoria: Categoria | null;
   cta: string;
   /** Categoría usada para calcular el precio "desde". */
@@ -28,7 +28,6 @@ const SLIDES: Slide[] = [
     eyebrow: "Perfumería 100% original en Ecuador",
     titulo: "Descubre tu esencia",
     texto: "Perfumes árabes y de diseñador, 100% originales, en frasco sellado.",
-    imagen: "/portada/bienvenida.webp",
     categoria: null,
     cta: "Ver catálogo",
     ancha: true,
@@ -39,7 +38,6 @@ const SLIDES: Slide[] = [
     eyebrow: "Árabes",
     titulo: "Intensos, duraderos y con carácter",
     texto: "Lattafa, Armaf y más. Las fragancias árabes que todos están pidiendo, con oud y ámbar.",
-    imagen: "/categorias/banner-arabes-3.webp",
     categoria: "Árabes",
     cta: "Ver árabes",
     precioDe: "Árabes",
@@ -49,7 +47,6 @@ const SLIDES: Slide[] = [
     eyebrow: "Diseñador",
     titulo: "Marcas que han marcado la historia",
     texto: "Valentino, Giorgio Armani, Paco Rabanne y más, clásicos originales en su frasco sellado.",
-    imagen: "/categorias/banner-disenador-2.webp",
     categoria: "Diseñador",
     cta: "Ver diseñador",
     precioDe: "Diseñador",
@@ -150,13 +147,24 @@ export function Hero() {
               }`}
             >
               <div className="relative order-1 mx-auto aspect-[4/3] w-full max-w-xl overflow-hidden rounded-2xl border border-border lg:order-2 lg:max-w-none">
-                <img
-                  src={s.imagen}
-                  alt=""
-                  loading={i === 0 ? "eager" : "lazy"}
-                  decoding="async"
-                  className={`absolute inset-0 h-full w-full object-cover ${s.ancha ? "object-[65%_center]" : "object-[center_42%]"}`}
-                />
+                {s.imagen ? (
+                  <img
+                    src={s.imagen}
+                    alt=""
+                    loading={i === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                    className={`absolute inset-0 h-full w-full object-cover ${s.ancha ? "object-[65%_center]" : "object-[center_42%]"}`}
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gold/10 via-card/40 to-transparent">
+                    <span
+                      aria-hidden="true"
+                      className="display-italic text-6xl text-gold/30 sm:text-8xl"
+                    >
+                      FD
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="order-2 text-center lg:order-1 lg:text-left">
