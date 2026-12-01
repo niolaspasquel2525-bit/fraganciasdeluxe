@@ -1,0 +1,374 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Nefertum Decants — sistema de diseño.
+ * Negro profundo + marfil cálido + un único acento dorado.
+ * Todos los colores en oklch.
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --font-display: var(--font-serif-display);
+  --font-sans: var(--font-ui-sans);
+}
+
+:root {
+  --radius: 0.125rem;
+
+  /* #0B0A0C negro cálido */
+  --background: oklch(0.1 0.004 85);
+  /* #F4EFE8 marfil */
+  --foreground: oklch(0.95 0.01 85);
+  /* gris cálido claro, legible sobre negro */
+  --muted-foreground: oklch(0.68 0.015 85);
+  /* #D43F8D magenta */
+  --gold: oklch(0.56 0.18 358);
+  /* #E6679F magenta claro */
+  --gold-bright: oklch(0.67 0.15 358);
+
+  --card: oklch(0.15 0.006 85);
+  --card-foreground: oklch(0.95 0.01 85);
+  --popover: oklch(0.13 0.006 85);
+  --popover-foreground: oklch(0.95 0.01 85);
+  --primary: oklch(0.56 0.18 358);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.19 0.008 85);
+  --secondary-foreground: oklch(0.95 0.01 85);
+  --muted: oklch(0.19 0.008 85);
+  --accent: oklch(0.56 0.18 358);
+  --accent-foreground: oklch(1 0 0);
+  --destructive: oklch(0.58 0.2 27);
+  --destructive-foreground: oklch(1 0 0);
+
+  --border: oklch(0.95 0.01 85 / 14%);
+  --input: oklch(0.95 0.01 85 / 20%);
+  --ring: oklch(0.67 0.15 358);
+
+  --font-serif-display: "Cormorant Garamond", Georgia, serif;
+  --font-ui-sans: "Jost", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-ui-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--gold);
+    color: var(--background);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold-bright);
+    outline-offset: 3px;
+  }
+
+  /* Detalles de celular: sin destello gris al tocar, sin retraso de toque, y los
+     botones no seleccionan su texto al mantenerlos presionados. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  button,
+  a,
+  [role="button"],
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+@utility label-caps {
+  font-family: var(--font-ui-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+
+@utility display-italic {
+  font-family: var(--font-serif-display);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.05;
+}
+
+@utility gold-underline {
+  background-image: linear-gradient(var(--gold), var(--gold));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  padding-bottom: 0.12em;
+}
+
+/* Única animación de entrada: apertura de cortina del hero */
+@keyframes curtain-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.4rem);
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@utility curtain {
+  animation: curtain-rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain {
+    animation: none;
+  }
+}
+
+/*
+ * Hero: silueta de frasco con un "momento" coreografiado cada ciclo —
+ * destello de luz sobre el vidrio + gota que cae + al aterrizar revela
+ * la palabra "Nefertum". Las cuatro comparten duración y easing (la misma
+ * curva que .curtain) para quedar sincronizadas en el mismo timeline.
+ * El estado final de cada keyframe coincide con el inicial mientras la
+ * opacidad está en 0, así el salto del loop queda invisible.
+ */
+@keyframes glint-sweep {
+  0%,
+  5% {
+    transform: translateX(-40%) skewX(-14deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.55;
+  }
+  26%,
+  100% {
+    transform: translateX(220%) skewX(-14deg);
+    opacity: 0;
+  }
+}
+
+/* Nube de vaporizador: sale del difusor, cae/se dispersa, se detiene un
+   instante y se disuelve justo cuando aparece la palabra — como si la
+   propia nube formara el nombre. --mx (por partícula) da la deriva lateral. */
+@keyframes glint-mist {
+  0%,
+  6% {
+    transform: translate(0, 0) scale(0.35);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.6;
+  }
+  32% {
+    transform: translate(var(--mx, 0px), 300px) scale(1.05);
+    opacity: 0.5;
+  }
+  40%,
+  47% {
+    transform: translate(var(--mx, 0px), 348px) scale(1.15);
+    opacity: 0.4;
+  }
+  52% {
+    transform: translate(var(--mx, 0px), 366px) scale(0.7);
+    opacity: 0.12;
+  }
+  56%,
+  100% {
+    transform: translate(0, 0) scale(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes glint-ripple {
+  0%,
+  49% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  53% {
+    transform: scale(0.5);
+    opacity: 0.6;
+  }
+  66%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes glint-word {
+  0%,
+  51% {
+    transform: translateY(5px);
+    opacity: 0;
+  }
+  /* Aparece rápido apenas se disuelve la nube, no con un fundido lento. */
+  55%,
+  77% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  88%,
+  100% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+}
+
+@keyframes glint-drift {
+  0%,
+  100% {
+    transform: translateY(0) translateX(0);
+  }
+  50% {
+    transform: translateY(-12px) translateX(5px);
+  }
+}
+
+@utility glint-sweep {
+  animation: glint-sweep 9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@utility glint-mist {
+  animation: glint-mist 9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@utility glint-ripple {
+  animation: glint-ripple 9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@utility glint-word {
+  animation: glint-word 9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@utility glint-drift {
+  animation: glint-drift 10s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glint-sweep,
+  .glint-mist,
+  .glint-ripple,
+  .glint-word,
+  .glint-drift {
+    animation: none;
+  }
+}
+
+/* Promoción de apertura: cinta superior que se desplaza + brillo dorado */
+@keyframes promo-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes promo-shimmer {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes promo-tick {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.06);
+    box-shadow: 0 0 22px rgba(212, 178, 106, 0.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.promo-marquee {
+  animation: promo-marquee 32s linear infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .promo-marquee-wrap:hover .promo-marquee {
+    animation-play-state: paused;
+  }
+}
+
+.promo-shimmer-text {
+  background-image: linear-gradient(
+    100deg,
+    var(--gold) 20%,
+    #f6e7b8 45%,
+    var(--gold-bright) 55%,
+    var(--gold) 80%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: promo-shimmer 5s linear infinite;
+}
+
+.promo-tick {
+  animation: promo-tick 1s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-marquee,
+  .promo-shimmer-text,
+  .promo-tick {
+    animation: none;
+  }
+}
