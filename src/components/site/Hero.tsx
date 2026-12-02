@@ -65,20 +65,10 @@ export function Hero() {
   const [pausa, setPausa] = useState(false);
   const [reducido, setReducido] = useState(false);
   const toqueX = useRef<number | null>(null);
-  const mascotaRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     setReducido(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
-
-  // La mascota saluda sin parar; si hay movimiento reducido, se queda quieta.
-  useEffect(() => {
-    if (reducido) {
-      mascotaRef.current?.pause();
-    } else {
-      mascotaRef.current?.play().catch(() => {});
-    }
-  }, [reducido]);
 
   // Cuando la persona interactúa (toca, desliza, usa flechas o puntos, pasa el cursor), el carrusel
   // se queda donde está y solo vuelve al automático tras PAUSA_MS sin interacción.
@@ -135,24 +125,6 @@ export function Hero() {
         className="pointer-events-none absolute inset-x-0 top-0 z-0 h-full bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(176,137,104,0.08),transparent_65%)]"
       />
 
-      {/* Mascota FD que saluda sin parar: aprovecha el margen vacío a la
-          derecha del contenido centrado. Fondo ya recortado a negro, sin
-          tarjeta ni borde — es solo el personaje flotando sobre la sección. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[72%] right-[4%] z-0 hidden -translate-y-1/2 select-none xl:right-[8%] lg:block"
-      >
-        <video
-          ref={mascotaRef}
-          className="h-28 w-28 object-contain xl:h-36 xl:w-36"
-          src="/mascota/fd-saludo.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-        />
-      </div>
 
       <div className="grid [&>*]:col-start-1 [&>*]:row-start-1">
         {SLIDES.map((s, i) => {
