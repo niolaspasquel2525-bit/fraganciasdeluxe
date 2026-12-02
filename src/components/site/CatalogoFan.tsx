@@ -16,6 +16,8 @@ type Tarjeta = {
   titulo: string;
   subtitulo: string;
   imagen: string;
+  fondo: string;
+  texto: "oscuro" | "claro";
   to: "/" | "/catalogo";
   search?: Record<string, string>;
   hash?: string;
@@ -27,6 +29,8 @@ const TARJETAS: Tarjeta[] = [
     titulo: "Árabes",
     subtitulo: "Lattafa, Armaf, Afnan",
     imagen: "/categorias-fan/arabes.jpg",
+    fondo: "#B08968",
+    texto: "oscuro",
     to: "/catalogo",
     search: { categoria: "Árabes" },
   },
@@ -35,6 +39,8 @@ const TARJETAS: Tarjeta[] = [
     titulo: "Diseñador",
     subtitulo: "Valentino, Armani, Rabanne",
     imagen: "/categorias-fan/disenador.jpg",
+    fondo: "#F2EFEA",
+    texto: "oscuro",
     to: "/catalogo",
     search: { categoria: "Diseñador" },
   },
@@ -43,6 +49,8 @@ const TARJETAS: Tarjeta[] = [
     titulo: "Más vendidos",
     subtitulo: "Los favoritos",
     imagen: "/categorias-fan/mas-vendidos.jpg",
+    fondo: "#17140F",
+    texto: "claro",
     to: "/",
     hash: "mas-vendidos",
   },
@@ -51,6 +59,8 @@ const TARJETAS: Tarjeta[] = [
     titulo: "Nuevos",
     subtitulo: "Recién llegados",
     imagen: "/categorias-fan/nuevos.jpg",
+    fondo: "#D4B896",
+    texto: "oscuro",
     to: "/catalogo",
     search: { orden: "recientes" },
   },
@@ -219,11 +229,10 @@ export function CatalogoFan() {
   };
 
   return (
-    <section id="catalogo" className="relative mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(180,146,76,0.09),transparent_70%)]"
-      />
+    <section
+      id="catalogo"
+      className="relative overflow-hidden border-y border-border bg-background py-14 sm:py-20"
+    >
       <Ornament />
       <h2 className="display-italic mt-7 text-center text-4xl text-foreground sm:text-5xl">
         {titulo}
@@ -232,70 +241,84 @@ export function CatalogoFan() {
         {descripcion}
       </p>
 
-      <div
-        ref={contenedorRef}
-        onPointerMove={onPointerMove}
-        onPointerLeave={onPointerLeave}
-        className="relative mx-auto mt-14 h-[23rem] max-w-3xl sm:h-[26rem]"
-      >
-        {TARJETAS.map((t, i) => {
-          const izquierda = 13 + (i * (87 - 13 - 29)) / (TARJETAS.length - 1);
-          const esActiva = activo === i;
-          return (
-            <div
-              key={t.titulo}
-              ref={(el) => {
-                cardRefs.current[i] = el;
-              }}
-              className="absolute top-0 h-full w-[49%] sm:w-[29%]"
-              style={{ left: `${izquierda}%`, transformOrigin: "center bottom" }}
-            >
-              <Link
-                to={t.to}
-                {...(t.search ? { search: t.search } : {})}
-                {...(t.hash ? { hash: t.hash } : {})}
-                onFocus={() => seleccionar(i)}
-                onBlur={() => activoRef.current === i && seleccionar(-1)}
-                onKeyDown={(e) => onKeyDown(e, i)}
-                aria-pressed={esActiva}
-                className="group relative block h-full overflow-hidden rounded-2xl border border-border shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)] outline-none focus-visible:ring-2 focus-visible:ring-gold"
+      <div className="relative mt-10 sm:mt-14">
+        {/* Wordmark gigante de fondo, igual de recurso que el "KICK" de la referencia. */}
+        <span
+          aria-hidden="true"
+          className="display-italic pointer-events-none absolute bottom-[-0.12em] left-1/2 -z-0 w-full -translate-x-1/2 text-center text-[22vw] leading-none font-bold whitespace-nowrap text-gold/[0.07] select-none sm:text-[13rem]"
+        >
+          FRAGANCIAS
+        </span>
+
+        <div
+          ref={contenedorRef}
+          onPointerMove={onPointerMove}
+          onPointerLeave={onPointerLeave}
+          className="relative z-10 mx-auto h-[23rem] max-w-3xl px-5 sm:h-[27rem] sm:px-8"
+        >
+          {TARJETAS.map((t, i) => {
+            const izquierda = 13 + (i * (87 - 13 - 29)) / (TARJETAS.length - 1);
+            const esActiva = activo === i;
+            return (
+              <div
+                key={t.titulo}
+                ref={(el) => {
+                  cardRefs.current[i] = el;
+                }}
+                className="absolute top-0 h-full w-[49%] sm:w-[29%]"
+                style={{ left: `${izquierda}%`, transformOrigin: "center bottom" }}
               >
-                <img
-                  src={t.imagen}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/55 to-background/10"
-                />
-                <div
-                  ref={(el) => {
-                    innerRefs.current[i] = el;
-                  }}
-                  className="relative flex h-full flex-col justify-between p-5"
+                <Link
+                  to={t.to}
+                  {...(t.search ? { search: t.search } : {})}
+                  {...(t.hash ? { hash: t.hash } : {})}
+                  onFocus={() => seleccionar(i)}
+                  onBlur={() => activoRef.current === i && seleccionar(-1)}
+                  onKeyDown={(e) => onKeyDown(e, i)}
+                  aria-pressed={esActiva}
+                  style={{ backgroundColor: t.fondo }}
+                  className="group relative block h-full overflow-hidden rounded-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)] outline-none focus-visible:ring-2 focus-visible:ring-gold"
                 >
-                  <span className="label-caps text-[0.65rem] text-gold-bright/80">{t.numero}</span>
-                  <div>
-                    <p className="display-italic text-xl text-foreground sm:text-2xl">{t.titulo}</p>
-                    <p className="label-caps mt-1 text-[0.62rem] text-muted-foreground">
-                      {t.subtitulo}
-                    </p>
-                    <span className="mt-3 flex items-center gap-1.5 text-[0.65rem] text-gold-bright opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                      Ver
-                      <ArrowRight aria-hidden="true" className="h-3 w-3" />
-                    </span>
+                  <div
+                    ref={(el) => {
+                      innerRefs.current[i] = el;
+                    }}
+                    className="flex h-full flex-col"
+                  >
+                    <div className="relative flex flex-1 items-center justify-center overflow-hidden p-6">
+                      <img
+                        src={t.imagen}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div
+                      className={`flex items-center justify-between gap-2 px-4 py-3.5 ${
+                        t.texto === "claro" ? "text-[#F2EFEA]" : "text-[#1A1613]"
+                      }`}
+                    >
+                      <span>
+                        <span className="label-caps block text-[0.6rem] opacity-60">
+                          {t.numero} · {t.subtitulo}
+                        </span>
+                        <span className="display-italic block text-lg sm:text-xl">{t.titulo}</span>
+                      </span>
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="h-4 w-4 shrink-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                      />
+                    </div>
                   </div>
-                </div>
-              </Link>
-            </div>
-          );
-        })}
+                </Link>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="mt-12 text-center">
+      <div className="relative z-10 mt-12 text-center">
         <Link
           to="/catalogo"
           className="label-caps inline-flex items-center gap-2 border border-gold px-7 py-3.5 text-gold transition-colors hover:bg-gold hover:text-background"
