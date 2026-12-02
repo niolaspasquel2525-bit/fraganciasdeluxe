@@ -120,12 +120,32 @@ export function Hero() {
         if (Math.abs(dx) > 50) ir(activo + (dx < 0 ? 1 : -1));
       }}
     >
-      {/* Wordmark gigante de fondo, igual tratamiento que la sección de Catálogo. */}
+      {/* Wordmark gigante de fondo: se apaga hacia negro en la base de las letras,
+          y un brillo recorre el contorno en la parte de arriba. */}
       <span
         aria-hidden="true"
-        className="display-italic pointer-events-none absolute bottom-[-0.12em] left-1/2 z-0 w-full -translate-x-1/2 text-center text-[4.5rem] leading-none font-bold whitespace-nowrap text-gold/[0.07] select-none sm:text-[8rem] lg:text-[13rem]"
+        className="pointer-events-none absolute bottom-[-0.12em] left-1/2 z-0 w-full -translate-x-1/2 select-none"
       >
-        DELUXE
+        <span
+          className="display-italic block text-center text-[4.5rem] leading-none font-bold whitespace-nowrap text-gold sm:text-[8rem] lg:text-[13rem]"
+          style={{
+            opacity: 0.07,
+            WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 45%, transparent 85%)",
+            maskImage: "linear-gradient(to bottom, black 0%, black 45%, transparent 85%)",
+          }}
+        >
+          DELUXE
+        </span>
+        <span
+          className="promo-shimmer-text display-italic absolute inset-0 block text-center text-[4.5rem] leading-none font-bold whitespace-nowrap sm:text-[8rem] lg:text-[13rem]"
+          style={{
+            opacity: 0.5,
+            WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 30%, transparent 60%)",
+            maskImage: "linear-gradient(to bottom, black 0%, black 30%, transparent 60%)",
+          }}
+        >
+          DELUXE
+        </span>
       </span>
       <div
         aria-hidden="true"
