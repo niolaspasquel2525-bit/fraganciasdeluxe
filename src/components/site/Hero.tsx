@@ -71,13 +71,13 @@ export function Hero() {
     setReducido(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
 
-  // El saludo de la mascota arranca justo cuando se desvanece el splash de apertura.
+  // La mascota saluda sin parar; si hay movimiento reducido, se queda quieta.
   useEffect(() => {
-    if (reducido) return;
-    const t = window.setTimeout(() => {
+    if (reducido) {
+      mascotaRef.current?.pause();
+    } else {
       mascotaRef.current?.play().catch(() => {});
-    }, 3600);
-    return () => window.clearTimeout(t);
+    }
   }, [reducido]);
 
   // Cuando la persona interactúa (toca, desliza, usa flechas o puntos, pasa el cursor), el carrusel
@@ -135,16 +135,19 @@ export function Hero() {
         className="pointer-events-none absolute inset-x-0 top-0 z-0 h-full bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(176,137,104,0.08),transparent_65%)]"
       />
 
-      {/* Mascota FD que saluda al entrar: aprovecha el margen vacío a la
-          derecha del contenido centrado, en vez de dejarlo vacío. */}
+      {/* Mascota FD que saluda sin parar: aprovecha el margen vacío a la
+          derecha del contenido centrado. Fondo ya recortado a negro, sin
+          tarjeta ni borde — es solo el personaje flotando sobre la sección. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-[5%] z-0 hidden -translate-y-1/2 select-none xl:right-[9%] lg:block"
+        className="pointer-events-none absolute top-[72%] right-[4%] z-0 hidden -translate-y-1/2 select-none xl:right-[8%] lg:block"
       >
         <video
           ref={mascotaRef}
-          className="h-24 w-24 rounded-2xl border border-gold/30 bg-[#F2EFEA] object-cover shadow-[0_18px_40px_-16px_rgba(0,0,0,0.6)] xl:h-32 xl:w-32"
+          className="h-28 w-28 object-contain xl:h-36 xl:w-36"
           src="/mascota/fd-saludo.mp4"
+          autoPlay
+          loop
           muted
           playsInline
           preload="auto"
