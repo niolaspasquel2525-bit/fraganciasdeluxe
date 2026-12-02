@@ -245,7 +245,7 @@ export function CatalogoFan() {
         {/* Wordmark gigante de fondo, igual de recurso que el "KICK" de la referencia. */}
         <span
           aria-hidden="true"
-          className="display-italic pointer-events-none absolute bottom-[-0.12em] left-1/2 -z-0 w-full -translate-x-1/2 text-center text-[4.5rem] leading-none font-bold whitespace-nowrap text-gold/[0.07] select-none sm:text-[8rem] lg:text-[13rem]"
+          className="display-italic pointer-events-none absolute bottom-[-0.12em] left-1/2 z-0 w-full -translate-x-1/2 text-center text-[4.5rem] leading-none font-bold whitespace-nowrap text-gold/[0.07] select-none sm:text-[8rem] lg:text-[13rem]"
         >
           FRAGANCIAS
         </span>

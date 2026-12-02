@@ -123,13 +123,13 @@ export function Hero() {
       {/* Wordmark gigante de fondo, igual tratamiento que la sección de Catálogo. */}
       <span
         aria-hidden="true"
-        className="display-italic pointer-events-none absolute bottom-[-0.12em] left-1/2 -z-10 w-full -translate-x-1/2 text-center text-[4.5rem] leading-none font-bold whitespace-nowrap text-gold/[0.07] select-none sm:text-[8rem] lg:text-[13rem]"
+        className="display-italic pointer-events-none absolute bottom-[-0.12em] left-1/2 z-0 w-full -translate-x-1/2 text-center text-[4.5rem] leading-none font-bold whitespace-nowrap text-gold/[0.07] select-none sm:text-[8rem] lg:text-[13rem]"
       >
         DELUXE
       </span>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(176,137,104,0.08),transparent_65%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-full bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(176,137,104,0.08),transparent_65%)]"
       />
 
       <div className="grid [&>*]:col-start-1 [&>*]:row-start-1">
