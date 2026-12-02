@@ -120,10 +120,11 @@ export function Hero() {
         if (Math.abs(dx) > 50) ir(activo + (dx < 0 ? 1 : -1));
       }}
     >
-      {/* Wordmark gigante de fondo, igual tratamiento que la sección de Catálogo. */}
+      {/* Wordmark gigante de fondo, igual tratamiento que la sección de Catálogo: se asoma
+          debajo de los controles del carrusel, nunca detrás de ellos. */}
       <span
         aria-hidden="true"
-        className="display-italic pointer-events-none absolute bottom-[-0.12em] left-1/2 z-0 w-full -translate-x-1/2 text-center text-[4.5rem] leading-none font-bold whitespace-nowrap text-gold/[0.07] select-none sm:text-[8rem] lg:text-[13rem]"
+        className="display-italic pointer-events-none absolute bottom-[-0.42em] left-1/2 z-0 w-full -translate-x-1/2 text-center text-[4.5rem] leading-none font-bold whitespace-nowrap text-gold/[0.07] select-none sm:text-[8rem] lg:text-[13rem]"
       >
         DELUXE
       </span>
@@ -147,11 +148,7 @@ export function Hero() {
                 visible ? "opacity-100" : "pointer-events-none opacity-0"
               }`}
             >
-              <div className="flex items-center gap-2.5">
-                <span className="h-1 w-1 rounded-full bg-gold" aria-hidden="true" />
-                <span className="label-caps text-gold">{s.eyebrow}</span>
-                <span className="h-1 w-1 rounded-full bg-gold" aria-hidden="true" />
-              </div>
+              <span className="label-caps text-gold">{s.eyebrow}</span>
               <Titulo
                 como={i === 0 ? "h1" : "h2"}
                 className="display-italic mt-5 text-[2.1rem] leading-[1.08] text-foreground sm:text-5xl lg:text-6xl"
@@ -190,7 +187,7 @@ export function Hero() {
         })}
       </div>
 
-      <div className="pointer-events-none relative z-10 -mt-2 flex items-center justify-center gap-2 pb-6 sm:-mt-4">
+      <div className="pointer-events-none relative z-10 -mt-2 flex items-center justify-center gap-2 pb-10 sm:-mt-4 sm:pb-14">
         <button
           type="button"
           onClick={() => ir(activo - 1)}
