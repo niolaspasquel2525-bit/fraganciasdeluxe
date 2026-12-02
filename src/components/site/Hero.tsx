@@ -120,33 +120,6 @@ export function Hero() {
         if (Math.abs(dx) > 50) ir(activo + (dx < 0 ? 1 : -1));
       }}
     >
-      {/* Wordmark gigante de fondo: se apaga hacia negro en la base de las letras,
-          y un brillo recorre el contorno en la parte de arriba. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-[-0.12em] left-1/2 z-0 w-full -translate-x-1/2 select-none"
-      >
-        <span
-          className="display-italic block text-center text-[4.5rem] leading-none font-bold whitespace-nowrap text-gold sm:text-[8rem] lg:text-[13rem]"
-          style={{
-            opacity: 0.07,
-            WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 45%, transparent 85%)",
-            maskImage: "linear-gradient(to bottom, black 0%, black 45%, transparent 85%)",
-          }}
-        >
-          DELUXE
-        </span>
-        <span
-          className="promo-shimmer-text display-italic absolute inset-0 block text-center text-[4.5rem] leading-none font-bold whitespace-nowrap sm:text-[8rem] lg:text-[13rem]"
-          style={{
-            opacity: 0.5,
-            WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 30%, transparent 60%)",
-            maskImage: "linear-gradient(to bottom, black 0%, black 30%, transparent 60%)",
-          }}
-        >
-          DELUXE
-        </span>
-      </span>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 z-0 h-full bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(176,137,104,0.08),transparent_65%)]"
@@ -243,6 +216,31 @@ export function Hero() {
         >
           <ChevronRight className="h-4 w-4" />
         </button>
+      </div>
+
+      {/* Franja propia y exclusiva para el wordmark decorativo: nunca comparte
+          espacio con el contenido de arriba, así nunca se le superpone. */}
+      <div aria-hidden="true" className="relative z-0 h-16 overflow-hidden select-none sm:h-24 lg:h-32">
+        <span
+          className="display-italic absolute inset-0 block text-center text-[3.5rem] leading-none font-bold whitespace-nowrap text-gold sm:text-[5.5rem] lg:text-[8rem]"
+          style={{
+            opacity: 0.08,
+            WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 40%, transparent 90%)",
+            maskImage: "linear-gradient(to bottom, black 0%, black 40%, transparent 90%)",
+          }}
+        >
+          DELUXE
+        </span>
+        <span
+          className="promo-shimmer-text display-italic absolute inset-0 block text-center text-[3.5rem] leading-none font-bold whitespace-nowrap sm:text-[5.5rem] lg:text-[8rem]"
+          style={{
+            opacity: 0.45,
+            WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 25%, transparent 55%)",
+            maskImage: "linear-gradient(to bottom, black 0%, black 25%, transparent 55%)",
+          }}
+        >
+          DELUXE
+        </span>
       </div>
     </section>
   );
