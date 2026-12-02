@@ -15,6 +15,7 @@ type Tarjeta = {
   numero: string;
   titulo: string;
   subtitulo: string;
+  imagen: string;
   to: "/" | "/catalogo";
   search?: Record<string, string>;
   hash?: string;
@@ -25,6 +26,7 @@ const TARJETAS: Tarjeta[] = [
     numero: "01",
     titulo: "Árabes",
     subtitulo: "Lattafa, Armaf, Afnan",
+    imagen: "/categorias-fan/arabes.jpg",
     to: "/catalogo",
     search: { categoria: "Árabes" },
   },
@@ -32,6 +34,7 @@ const TARJETAS: Tarjeta[] = [
     numero: "02",
     titulo: "Diseñador",
     subtitulo: "Valentino, Armani, Rabanne",
+    imagen: "/categorias-fan/disenador.jpg",
     to: "/catalogo",
     search: { categoria: "Diseñador" },
   },
@@ -39,6 +42,7 @@ const TARJETAS: Tarjeta[] = [
     numero: "03",
     titulo: "Más vendidos",
     subtitulo: "Los favoritos",
+    imagen: "/categorias-fan/mas-vendidos.jpg",
     to: "/",
     hash: "mas-vendidos",
   },
@@ -46,6 +50,7 @@ const TARJETAS: Tarjeta[] = [
     numero: "04",
     titulo: "Nuevos",
     subtitulo: "Recién llegados",
+    imagen: "/categorias-fan/nuevos.jpg",
     to: "/catalogo",
     search: { orden: "recientes" },
   },
@@ -253,25 +258,28 @@ export function CatalogoFan() {
                 onBlur={() => activoRef.current === i && seleccionar(-1)}
                 onKeyDown={(e) => onKeyDown(e, i)}
                 aria-pressed={esActiva}
-                className="group block h-full overflow-hidden rounded-2xl border border-border bg-gradient-to-b from-card/60 to-card/10 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)] outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                className="group relative block h-full overflow-hidden rounded-2xl border border-border shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)] outline-none focus-visible:ring-2 focus-visible:ring-gold"
               >
+                <img
+                  src={t.imagen}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/55 to-background/10"
+                />
                 <div
                   ref={(el) => {
                     innerRefs.current[i] = el;
                   }}
-                  className="flex h-full flex-col justify-between p-5"
+                  className="relative flex h-full flex-col justify-between p-5"
                 >
-                  <span className="label-caps text-[0.65rem] text-gold/60">{t.numero}</span>
+                  <span className="label-caps text-[0.65rem] text-gold-bright/80">{t.numero}</span>
                   <div>
-                    <span
-                      aria-hidden="true"
-                      className="display-italic block text-4xl text-gold/20 transition-colors duration-300 group-hover:text-gold/40 sm:text-5xl"
-                    >
-                      {t.titulo.charAt(0)}
-                    </span>
-                    <p className="display-italic mt-3 text-xl text-foreground sm:text-2xl">
-                      {t.titulo}
-                    </p>
+                    <p className="display-italic text-xl text-foreground sm:text-2xl">{t.titulo}</p>
                     <p className="label-caps mt-1 text-[0.62rem] text-muted-foreground">
                       {t.subtitulo}
                     </p>

@@ -23,12 +23,10 @@ import { useModal } from "@/contexts/ModalContext";
 type Enlace = { href: string; label: string; route?: boolean };
 
 /** Accesos principales; "Inicio" es el logo y "Ubicación" está dentro de Contacto. */
-const IZQUIERDA: Enlace[] = [
+const NAV: Enlace[] = [
   { href: "/catalogo", label: "Catálogo", route: true },
   { href: "/catalogo?orden=recientes", label: "Novedades" },
   { href: "/conocenos", label: "Conócenos", route: true },
-];
-const DERECHA: Enlace[] = [
   { href: "/#resenas", label: "Reseñas" },
   { href: "/#contacto", label: "Contacto" },
 ];
@@ -43,22 +41,17 @@ const MENU_LATERAL: (Enlace & { Icono: LucideIcon })[] = [
   { href: "/#resenas", label: "Reseñas", Icono: MessageSquareQuote },
 ];
 
-const BOTON =
-  "label-caps rounded-full border border-border bg-background/60 px-3.5 py-2.5 text-center xl:px-5 text-foreground transition-colors hover:border-gold hover:text-gold-bright";
-const ICONO =
-  "relative flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/60 text-foreground transition-colors hover:border-gold hover:text-gold-bright";
+const ENLACE =
+  "label-caps text-[0.68rem] text-muted-foreground transition-colors hover:text-gold-bright";
+const ENLACE_ACTIVO = "!text-gold-bright";
 
-function EnlaceNav({ l, className = BOTON }: { l: Enlace; className?: string }) {
+function EnlaceNav({ l }: { l: Enlace }) {
   return l.route ? (
-    <Link
-      to={l.href}
-      className={className}
-      activeProps={{ className: `${className} !border-gold !text-gold-bright` }}
-    >
+    <Link to={l.href} className={ENLACE} activeProps={{ className: `${ENLACE} ${ENLACE_ACTIVO}` }}>
       {l.label}
     </Link>
   ) : (
-    <a href={l.href} className={className}>
+    <a href={l.href} className={ENLACE}>
       {l.label}
     </a>
   );
@@ -83,50 +76,46 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-card shadow-[0_2px_14px_rgba(20,19,17,0.06)]">
+    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-md">
       <PromoTicker />
-      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-3 py-1.5 sm:px-8">
-        {/* Izquierda: menú en celular, botones en computador. */}
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
+        {/* Izquierda: botón de menú (celular) + wordmark. */}
+        <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
-            className={`${ICONO} lg:hidden`}
+            className="flex h-9 w-9 shrink-0 items-center justify-center text-foreground transition-colors hover:text-gold-bright lg:hidden"
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <nav className="hidden items-center gap-2 lg:flex xl:gap-3" aria-label="Principal">
-            {IZQUIERDA.map((l) => (
-              <EnlaceNav key={l.href} l={l} />
-            ))}
-          </nav>
+          <Link
+            to="/"
+            aria-label="Fragancias Deluxe — inicio"
+            className="flex min-w-0 items-center gap-2.5"
+          >
+            <span className="display-italic shrink-0 text-2xl text-gold-bright">FD</span>
+            <span className="label-caps hidden truncate text-[0.62rem] text-foreground sm:inline">
+              Fragancias Deluxe
+            </span>
+          </Link>
         </div>
 
-        {/* Centro: logo (círculo negro con el nombre incluido). */}
-        <Link to="/" aria-label="Fragancias Deluxe — inicio" className="flex justify-center px-2">
-          <img
-            src="/logo-fraganciasdeluxe-circulo.png?v=2"
-            alt="Fragancias Deluxe"
-            width={360}
-            height={360}
-            className="h-14 w-14 shrink-0 sm:h-[3.75rem] sm:w-[3.75rem]"
-          />
-        </Link>
+        {/* Centro: navegación (computador). */}
+        <nav className="hidden items-center gap-6 lg:flex xl:gap-8" aria-label="Principal">
+          {NAV.map((l) => (
+            <EnlaceNav key={l.href} l={l} />
+          ))}
+        </nav>
 
-        {/* Derecha: botones (computador), búsqueda y carrito. */}
-        <div className="flex items-center justify-end gap-3">
-          <nav className="hidden items-center gap-2 lg:flex xl:gap-3" aria-label="Secundaria">
-            {DERECHA.map((l) => (
-              <EnlaceNav key={l.href} l={l} />
-            ))}
-          </nav>
+        {/* Derecha: búsqueda y carrito, sin chrome de botón circular. */}
+        <div className="flex shrink-0 items-center gap-4">
           <Link
             to="/catalogo"
             search={{}}
             aria-label="Buscar perfumes"
-            className={`${ICONO} hidden sm:flex`}
+            className="hidden text-foreground transition-colors hover:text-gold-bright sm:flex"
           >
             <Search className="h-5 w-5" />
           </Link>
@@ -135,11 +124,11 @@ export function Header() {
             data-carrito-fab
             onClick={() => abrir("carrito")}
             aria-label={`Ver carrito${cantidadTotal > 0 ? `, ${cantidadTotal} artículos` : ""}`}
-            className={ICONO}
+            className="relative flex items-center text-foreground transition-colors hover:text-gold-bright"
           >
             <ShoppingBag className="h-5 w-5" />
             {cantidadTotal > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-[1.1rem] min-w-[1.1rem] items-center justify-center rounded-full bg-gold px-1 text-[0.625rem] font-semibold tabular-nums text-background">
+              <span className="absolute -top-2 -right-2 flex h-[1.1rem] min-w-[1.1rem] items-center justify-center rounded-full bg-gold px-1 text-[0.625rem] font-semibold tabular-nums text-background">
                 {cantidadTotal}
               </span>
             )}
@@ -158,25 +147,29 @@ export function Header() {
             />
             <nav
               aria-label="Menú principal"
-              className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs animate-in flex-col bg-card shadow-2xl duration-300 slide-in-from-left"
+              className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs animate-in flex-col bg-background shadow-2xl duration-300 slide-in-from-left"
             >
               <div className="flex items-center justify-between border-b border-border px-5 py-4">
-                <span className="label-caps text-foreground">Menú</span>
+                <span className="display-italic text-xl text-gold-bright">FD</span>
                 <button
                   type="button"
                   aria-label="Cerrar menú"
                   onClick={() => setOpen(false)}
-                  className={ICONO}
+                  className="flex h-9 w-9 items-center justify-center text-foreground transition-colors hover:text-gold-bright"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <ul className="flex flex-1 flex-col gap-2 overflow-y-auto px-4 py-4">
-                {MENU_LATERAL.map(({ href, label, route, Icono }) => {
+              <ul className="flex flex-1 flex-col overflow-y-auto px-5 py-2">
+                {MENU_LATERAL.map(({ href, label, route, Icono }, i) => {
                   const clase =
-                    "flex w-full items-center gap-4 rounded-xl border border-border bg-background/60 px-4 py-3.5 text-base text-foreground transition-colors hover:border-gold hover:text-gold-bright";
+                    "flex w-full items-center gap-4 py-3.5 text-base text-foreground transition-colors hover:text-gold-bright";
                   return (
-                    <li key={href} onClick={() => setOpen(false)}>
+                    <li
+                      key={href}
+                      onClick={() => setOpen(false)}
+                      className={i > 0 ? "border-t border-border/70" : ""}
+                    >
                       {route ? (
                         <Link to={href} className={clase}>
                           <Icono aria-hidden="true" className="h-5 w-5 shrink-0 text-gold" />

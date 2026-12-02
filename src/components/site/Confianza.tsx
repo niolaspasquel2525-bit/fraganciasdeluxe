@@ -13,18 +13,47 @@ const PUNTOS = [
   },
 ] as const;
 
+function Item({ icono: Icono, titulo, texto }: (typeof PUNTOS)[number]) {
+  return (
+    <span className="flex shrink-0 items-center gap-3 px-8">
+      <Icono aria-hidden="true" className="h-5 w-5 shrink-0 text-gold" />
+      <span className="flex flex-col leading-tight">
+        <span className="label-caps text-[0.62rem] text-gold-bright">{titulo}</span>
+        <span className="text-xs text-muted-foreground">{texto}</span>
+      </span>
+      <span className="ml-5 h-1 w-1 rounded-full bg-border" aria-hidden="true" />
+    </span>
+  );
+}
+
 export function Confianza() {
   return (
     <section aria-label="Por qué comprar con nosotros" className="border-b border-border">
-      <ul className="mx-auto grid max-w-5xl grid-cols-2 gap-x-4 gap-y-6 px-5 py-8 sm:px-8 lg:grid-cols-4">
-        {PUNTOS.map(({ icono: Icono, titulo, texto }) => (
-          <li key={titulo} className="flex flex-col items-center gap-1.5 text-center">
-            <Icono aria-hidden="true" className="h-6 w-6 text-gold" />
-            <p className="label-caps text-[0.62rem] text-gold-bright">{titulo}</p>
-            <p className="text-xs leading-snug text-muted-foreground">{texto}</p>
+      {/* Para lectores de pantalla: la lista real, una sola vez. */}
+      <ul className="sr-only">
+        {PUNTOS.map((p) => (
+          <li key={p.titulo}>
+            {p.titulo}: {p.texto}
           </li>
         ))}
       </ul>
+      {/* Cinta visual: se desplaza sola hacia la izquierda en bucle. */}
+      <div className="promo-marquee-wrap overflow-hidden py-5">
+        <div className="promo-marquee flex w-max" aria-hidden="true">
+          {PUNTOS.map((p) => (
+            <Item key={`a-${p.titulo}`} {...p} />
+          ))}
+          {PUNTOS.map((p) => (
+            <Item key={`b-${p.titulo}`} {...p} />
+          ))}
+          {PUNTOS.map((p) => (
+            <Item key={`c-${p.titulo}`} {...p} />
+          ))}
+          {PUNTOS.map((p) => (
+            <Item key={`d-${p.titulo}`} {...p} />
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

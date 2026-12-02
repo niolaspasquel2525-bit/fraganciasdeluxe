@@ -8,7 +8,7 @@ export function Preguntas() {
       <div className="mx-auto max-w-2xl px-5 py-10 sm:px-8 sm:py-14">
         <Ornament />
         <h2 className="display-italic mt-5 text-center text-3xl text-foreground sm:text-4xl">
-          Preguntas frecuentes
+          Preguntas abiertas
         </h2>
         <div className="mt-6 flex flex-col gap-2">
           {PREGUNTAS.map((p) => (
