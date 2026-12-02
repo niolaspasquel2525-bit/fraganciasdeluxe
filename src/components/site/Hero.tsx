@@ -123,7 +123,7 @@ export function Hero() {
       {/* Wordmark gigante de fondo, igual tratamiento que la sección de Catálogo. */}
       <span
         aria-hidden="true"
-        className="display-italic pointer-events-none absolute bottom-[-0.12em] left-1/2 -z-10 w-full -translate-x-1/2 text-center text-[22vw] leading-none font-bold whitespace-nowrap text-gold/[0.07] select-none sm:text-[13rem]"
+        className="display-italic pointer-events-none absolute bottom-[-0.12em] left-1/2 -z-10 w-full -translate-x-1/2 text-center text-[4.5rem] leading-none font-bold whitespace-nowrap text-gold/[0.07] select-none sm:text-[8rem] lg:text-[13rem]"
       >
         DELUXE
       </span>
