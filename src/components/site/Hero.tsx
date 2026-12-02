@@ -120,13 +120,12 @@ export function Hero() {
         if (Math.abs(dx) > 50) ir(activo + (dx < 0 ? 1 : -1));
       }}
     >
-      {/* Marca de agua "FD" de fondo: identidad propia en vez de la foto de
-          producto enmarcada que usan las demos hermanas. */}
+      {/* Wordmark gigante de fondo, igual tratamiento que la sección de Catálogo. */}
       <span
         aria-hidden="true"
-        className="display-italic pointer-events-none absolute top-1/2 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 text-[16rem] leading-none whitespace-nowrap text-gold/[0.05] select-none sm:text-[24rem]"
+        className="display-italic pointer-events-none absolute bottom-[-0.12em] left-1/2 -z-10 w-full -translate-x-1/2 text-center text-[22vw] leading-none font-bold whitespace-nowrap text-gold/[0.07] select-none sm:text-[13rem]"
       >
-        FD
+        DELUXE
       </span>
       <div
         aria-hidden="true"
