@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeVars } from "@/components/site/ThemeVars";
+import { BootLoader } from "@/components/site/BootLoader";
 import { CartProvider } from "@/contexts/CartContext";
 import { ModalProvider } from "@/contexts/ModalContext";
 
@@ -150,6 +151,7 @@ function RootComponent() {
       <CartProvider>
         <ModalProvider>
           <ThemeVars />
+          <BootLoader />
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
           <Toaster position="top-center" />

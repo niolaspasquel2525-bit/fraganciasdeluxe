@@ -6,7 +6,7 @@ import { Header } from "@/components/site/Header";
 import { Confianza } from "@/components/site/Confianza";
 import { NuevosIngresos } from "@/components/site/NuevosIngresos";
 import { Hero } from "@/components/site/Hero";
-import { CatalogoAccesos } from "@/components/site/CatalogoAccesos";
+import { CatalogoFan } from "@/components/site/CatalogoFan";
 import { Ubicacion } from "@/components/site/Ubicacion";
 import { Resenas } from "@/components/site/Resenas";
 import { MasVendidos } from "@/components/site/MasVendidos";
@@ -98,7 +98,7 @@ function Index() {
         <NuevosIngresos />
         <Hero />
         <Confianza />
-        <CatalogoAccesos />
+        <CatalogoFan />
         <MasVendidos />
         <Preguntas />
         <Ubicacion />
