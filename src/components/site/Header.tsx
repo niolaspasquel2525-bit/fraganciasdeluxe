@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import {
@@ -61,13 +61,11 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const { cantidadTotal } = useCart();
   const { abrir } = useModal();
-  const mascotaRef = useRef<HTMLVideoElement>(null);
+  const [mascotaAnimada, setMascotaAnimada] = useState(true);
 
-  // La mascota no anima si la persona pidió movimiento reducido.
+  // La mascota no anima si la persona pidió movimiento reducido: se queda en un frame fijo.
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      mascotaRef.current?.pause();
-    }
+    setMascotaAnimada(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
 
   // El menú lateral se cierra con Escape y bloquea el desplazamiento de la página mientras está abierto.
@@ -119,16 +117,13 @@ export function Header() {
 
         {/* Derecha: mascota, búsqueda y carrito, sin chrome de botón circular. */}
         <div className="flex shrink-0 items-center gap-4">
-          <video
-            ref={mascotaRef}
+          <img
             aria-hidden="true"
             className="hidden h-8 w-8 object-contain sm:block"
-            src="/mascota/fd-saludo.webm"
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
+            src={mascotaAnimada ? "/mascota/fd-saludo.webp" : "/mascota/fd-saludo-poster.png"}
+            alt=""
+            width={32}
+            height={32}
           />
           <Link
             to="/catalogo"
