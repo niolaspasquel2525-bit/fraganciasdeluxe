@@ -1,7 +1,7 @@
 export function Logo({ size = 40 }: { size?: number }) {
   return (
     <img
-      src="/logo-fraganciasdeluxe.jpg"
+      src="/logo-fraganciasdeluxe.jpg?v=2"
       alt="Fragancias Deluxe"
       className="inline-block aspect-square shrink-0 rounded-full object-cover"
       style={{ width: size, height: size }}

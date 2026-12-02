@@ -107,7 +107,7 @@ export function Header() {
         {/* Centro: logo (círculo negro con el nombre incluido). */}
         <Link to="/" aria-label="Fragancias Deluxe — inicio" className="flex justify-center px-2">
           <img
-            src="/logo-fraganciasdeluxe-circulo.png"
+            src="/logo-fraganciasdeluxe-circulo.png?v=2"
             alt="Fragancias Deluxe"
             width={360}
             height={360}

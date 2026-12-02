@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Splash de apertura: el anillo del logo se dibuja como trazo y luego el
- * lockup completo ("FD" + wordmark) hace crossfade a relleno sólido, se
+ * lockup completo hace crossfade a relleno sólido — con las letras de "FD" y
+ * del wordmark apareciendo una por una desde el negro, no de golpe — se
  * sostiene un momento y se desvanece para revelar el sitio. Una sola pasada
  * por carga (no es un loader en bucle) — Pausar/Reanudar y Repetir controlan
  * esa misma pasada mientras el splash sigue en pantalla.
@@ -17,7 +18,19 @@ const HOLD_START = CROSSFADE_START + CROSSFADE_MS;
 const FADEOUT_START = HOLD_START + HOLD_MS;
 const TOTAL_MS = FADEOUT_START + FADEOUT_MS;
 
+// Letras de "FD" (en el isotipo) y del wordmark: cada una aparece por separado,
+// en cascada, en vez de hacer fade-in todas juntas.
+const LETRAS_FD = ["F", "D"];
+const FD_STAGGER_MS = 90;
+const FD_LETRA_MS = 320;
+
+const WORDMARK = "FRAGANCIAS DELUXE".split("");
+const WORD_START_OFFSET = 140;
+const WORD_STAGGER_MS = 16;
+const WORD_LETRA_MS = 240;
+
 const ease = (v: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, v)));
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 export function BootLoader() {
   const [reducido, setReducido] = useState(false);
@@ -29,6 +42,8 @@ export function BootLoader() {
   const grupoRef = useRef<HTMLDivElement>(null);
   const outlineRef = useRef<HTMLDivElement>(null);
   const filledRef = useRef<HTMLDivElement>(null);
+  const fdLetraRefs = useRef<(SVGTSpanElement | null)[]>([]);
+  const wordLetraRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   const rafRef = useRef<number>(0);
   const inicioRef = useRef(0);
@@ -47,17 +62,33 @@ export function BootLoader() {
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  // Único ciclo de animación, reutilizado por el montaje inicial, pausar/reanudar y repetir.
   useEffect(() => {
     terminarRef.current = () => setOculto(true);
   }, []);
 
   useEffect(() => {
     if (!listo) return;
+
+    const letrasListas = (opacidad: string, y: string) => {
+      fdLetraRefs.current.forEach((el) => {
+        if (el) {
+          el.style.opacity = opacidad;
+          el.style.transform = `translateY(${y})`;
+        }
+      });
+      wordLetraRefs.current.forEach((el) => {
+        if (el) {
+          el.style.opacity = opacidad;
+          el.style.transform = `translateY(${y})`;
+        }
+      });
+    };
+
     if (reducido) {
       // Movimiento reducido: logo completo ya relleno, sin bucle, sin controles.
       if (filledRef.current) filledRef.current.style.opacity = "1";
       if (outlineRef.current) outlineRef.current.style.opacity = "0";
+      letrasListas("1", "0px");
       const t = window.setTimeout(() => terminarRef.current(), 700);
       return () => window.clearTimeout(t);
     }
@@ -80,6 +111,23 @@ export function BootLoader() {
         t <= CROSSFADE_START ? 0 : ease(Math.min(1, (t - CROSSFADE_START) / CROSSFADE_MS));
       outline.style.opacity = `${1 - progresoFade}`;
       filled.style.opacity = `${progresoFade}`;
+
+      // "FD" y el wordmark aparecen letra por letra desde el negro, en cascada,
+      // a partir del arranque del crossfade — no con el fade plano del grupo.
+      fdLetraRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const inicioLetra = CROSSFADE_START + i * FD_STAGGER_MS;
+        const p = ease(clamp01((t - inicioLetra) / FD_LETRA_MS));
+        el.style.opacity = `${p}`;
+        el.style.transform = `translateY(${(1 - p) * 10}px)`;
+      });
+      wordLetraRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const inicioLetra = CROSSFADE_START + WORD_START_OFFSET + i * WORD_STAGGER_MS;
+        const p = ease(clamp01((t - inicioLetra) / WORD_LETRA_MS));
+        el.style.opacity = `${p}`;
+        el.style.transform = `translateY(${(1 - p) * 6}px)`;
+      });
 
       grupo.style.opacity =
         t >= FADEOUT_START ? `${1 - ease(Math.min(1, (t - FADEOUT_START) / FADEOUT_MS))}` : "1";
@@ -175,13 +223,36 @@ export function BootLoader() {
                 fontSize="64"
                 fill="var(--foreground, #F2EFEA)"
               >
-                FD
+                {LETRAS_FD.map((letra, i) => (
+                  <tspan
+                    key={letra}
+                    ref={(el) => {
+                      fdLetraRefs.current[i] = el;
+                    }}
+                    style={{ opacity: 0 }}
+                  >
+                    {letra}
+                  </tspan>
+                ))}
               </text>
             </svg>
           </div>
         </div>
-        <p className="label-caps mt-5 text-center text-[0.68rem] tracking-[0.3em] text-gold-bright">
-          FRAGANCIAS DELUXE
+        <p
+          aria-hidden="true"
+          className="label-caps mt-5 flex text-center text-[0.68rem] tracking-[0.3em] text-gold-bright"
+        >
+          {WORDMARK.map((letra, i) => (
+            <span
+              key={i}
+              ref={(el) => {
+                wordLetraRefs.current[i] = el;
+              }}
+              style={{ opacity: 0, display: "inline-block" }}
+            >
+              {letra === " " ? " " : letra}
+            </span>
+          ))}
         </p>
       </div>
 
