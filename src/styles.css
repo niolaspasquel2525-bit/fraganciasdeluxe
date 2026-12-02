@@ -372,36 +372,3 @@
     animation: none;
   }
 }
-
-/* Monograma "FD" que saluda al entrar al Hero: un par de gestos de mano y se
-   queda quieto. Pivote abajo al centro, como una bandera/mano agitándose. */
-@keyframes fd-wave {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  10%,
-  30% {
-    transform: rotate(16deg);
-  }
-  20%,
-  40% {
-    transform: rotate(-8deg);
-  }
-  50% {
-    transform: rotate(0deg);
-  }
-}
-
-.fd-wave {
-  transform-origin: bottom center;
-  animation: fd-wave 1.4s ease-in-out 1;
-  animation-delay: 3.6s;
-  animation-fill-mode: backwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fd-wave {
-    animation: none;
-  }
-}

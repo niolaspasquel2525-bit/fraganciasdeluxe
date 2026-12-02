@@ -65,10 +65,20 @@ export function Hero() {
   const [pausa, setPausa] = useState(false);
   const [reducido, setReducido] = useState(false);
   const toqueX = useRef<number | null>(null);
+  const mascotaRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     setReducido(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
+
+  // El saludo de la mascota arranca justo cuando se desvanece el splash de apertura.
+  useEffect(() => {
+    if (reducido) return;
+    const t = window.setTimeout(() => {
+      mascotaRef.current?.play().catch(() => {});
+    }, 3600);
+    return () => window.clearTimeout(t);
+  }, [reducido]);
 
   // Cuando la persona interactúa (toca, desliza, usa flechas o puntos, pasa el cursor), el carrusel
   // se queda donde está y solo vuelve al automático tras PAUSA_MS sin interacción.
@@ -125,14 +135,21 @@ export function Hero() {
         className="pointer-events-none absolute inset-x-0 top-0 z-0 h-full bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(176,137,104,0.08),transparent_65%)]"
       />
 
-      {/* Monograma que saluda al entrar: aprovecha el margen vacío a la
+      {/* Mascota FD que saluda al entrar: aprovecha el margen vacío a la
           derecha del contenido centrado, en vez de dejarlo vacío. */}
-      <span
+      <div
         aria-hidden="true"
-        className="fd-wave pointer-events-none absolute top-1/2 right-[6%] z-0 hidden -translate-y-1/2 select-none xl:right-[10%] lg:block"
+        className="pointer-events-none absolute top-1/2 right-[5%] z-0 hidden -translate-y-1/2 select-none xl:right-[9%] lg:block"
       >
-        <span className="display-italic text-6xl text-gold-bright/25 xl:text-7xl">FD</span>
-      </span>
+        <video
+          ref={mascotaRef}
+          className="h-24 w-24 rounded-2xl border border-gold/30 bg-[#F2EFEA] object-cover shadow-[0_18px_40px_-16px_rgba(0,0,0,0.6)] xl:h-32 xl:w-32"
+          src="/mascota/fd-saludo.mp4"
+          muted
+          playsInline
+          preload="auto"
+        />
+      </div>
 
       <div className="grid [&>*]:col-start-1 [&>*]:row-start-1">
         {SLIDES.map((s, i) => {
