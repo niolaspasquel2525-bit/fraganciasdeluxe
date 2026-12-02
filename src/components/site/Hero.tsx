@@ -125,6 +125,15 @@ export function Hero() {
         className="pointer-events-none absolute inset-x-0 top-0 z-0 h-full bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(176,137,104,0.08),transparent_65%)]"
       />
 
+      {/* Monograma que saluda al entrar: aprovecha el margen vacío a la
+          derecha del contenido centrado, en vez de dejarlo vacío. */}
+      <span
+        aria-hidden="true"
+        className="fd-wave pointer-events-none absolute top-1/2 right-[6%] z-0 hidden -translate-y-1/2 select-none xl:right-[10%] lg:block"
+      >
+        <span className="display-italic text-6xl text-gold-bright/25 xl:text-7xl">FD</span>
+      </span>
+
       <div className="grid [&>*]:col-start-1 [&>*]:row-start-1">
         {SLIDES.map((s, i) => {
           const visible = i === activo;
