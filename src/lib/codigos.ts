@@ -22,6 +22,17 @@ const CODIGOS: CodigoPromo[] = [
 ];
 
 /** Devuelve el código si existe; null si no. */
+/** Códigos activos ahora mismo (para sembrar el editor de /admin la primera vez). */
+export function obtenerCodigos(): CodigoPromo[] {
+  return CODIGOS;
+}
+
+/** Reemplaza los códigos (en el mismo array, para que las referencias ya importadas se actualicen). */
+export function reemplazarCodigos(nuevos: CodigoPromo[]) {
+  CODIGOS.length = 0;
+  CODIGOS.push(...nuevos);
+}
+
 export async function validarCodigo(texto: string): Promise<CodigoPromo | null> {
   const limpio = texto.trim().toUpperCase();
   if (!limpio) return null;

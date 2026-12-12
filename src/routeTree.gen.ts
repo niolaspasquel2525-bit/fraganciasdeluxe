@@ -10,13 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as ConocenosRouteImport } from './routes/conocenos'
 import { Route as ResenasRouteImport } from './routes/resenas'
+import { Route as ApiCatalogoRouteImport } from './routes/api/catalogo'
+import { Route as ApiCotizacionesRouteImport } from './routes/api/cotizaciones'
+import { Route as ApiPedidosRouteImport } from './routes/api/pedidos'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CatalogoRoute = CatalogoRouteImport.update({
@@ -34,39 +43,95 @@ const ResenasRoute = ResenasRouteImport.update({
   path: '/resenas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCatalogoRoute = ApiCatalogoRouteImport.update({
+  id: '/api/catalogo',
+  path: '/api/catalogo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCotizacionesRoute = ApiCotizacionesRouteImport.update({
+  id: '/api/cotizaciones',
+  path: '/api/cotizaciones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPedidosRoute = ApiPedidosRouteImport.update({
+  id: '/api/pedidos',
+  path: '/api/pedidos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/catalogo': typeof CatalogoRoute
   '/conocenos': typeof ConocenosRoute
   '/resenas': typeof ResenasRoute
+  '/api/catalogo': typeof ApiCatalogoRoute
+  '/api/cotizaciones': typeof ApiCotizacionesRoute
+  '/api/pedidos': typeof ApiPedidosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/catalogo': typeof CatalogoRoute
   '/conocenos': typeof ConocenosRoute
   '/resenas': typeof ResenasRoute
+  '/api/catalogo': typeof ApiCatalogoRoute
+  '/api/cotizaciones': typeof ApiCotizacionesRoute
+  '/api/pedidos': typeof ApiPedidosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/catalogo': typeof CatalogoRoute
   '/conocenos': typeof ConocenosRoute
   '/resenas': typeof ResenasRoute
+  '/api/catalogo': typeof ApiCatalogoRoute
+  '/api/cotizaciones': typeof ApiCotizacionesRoute
+  '/api/pedidos': typeof ApiPedidosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/catalogo' | '/conocenos' | '/resenas'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/catalogo'
+    | '/conocenos'
+    | '/resenas'
+    | '/api/catalogo'
+    | '/api/cotizaciones'
+    | '/api/pedidos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/catalogo' | '/conocenos' | '/resenas'
-  id: '__root__' | '/' | '/catalogo' | '/conocenos' | '/resenas'
+  to:
+    | '/'
+    | '/admin'
+    | '/catalogo'
+    | '/conocenos'
+    | '/resenas'
+    | '/api/catalogo'
+    | '/api/cotizaciones'
+    | '/api/pedidos'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/catalogo'
+    | '/conocenos'
+    | '/resenas'
+    | '/api/catalogo'
+    | '/api/cotizaciones'
+    | '/api/pedidos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   CatalogoRoute: typeof CatalogoRoute
   ConocenosRoute: typeof ConocenosRoute
   ResenasRoute: typeof ResenasRoute
+  ApiCatalogoRoute: typeof ApiCatalogoRoute
+  ApiCotizacionesRoute: typeof ApiCotizacionesRoute
+  ApiPedidosRoute: typeof ApiPedidosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -76,6 +141,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/catalogo': {
@@ -99,14 +171,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResenasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/catalogo': {
+      id: '/api/catalogo'
+      path: '/api/catalogo'
+      fullPath: '/api/catalogo'
+      preLoaderRoute: typeof ApiCatalogoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cotizaciones': {
+      id: '/api/cotizaciones'
+      path: '/api/cotizaciones'
+      fullPath: '/api/cotizaciones'
+      preLoaderRoute: typeof ApiCotizacionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pedidos': {
+      id: '/api/pedidos'
+      path: '/api/pedidos'
+      fullPath: '/api/pedidos'
+      preLoaderRoute: typeof ApiPedidosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   CatalogoRoute: CatalogoRoute,
   ConocenosRoute: ConocenosRoute,
   ResenasRoute: ResenasRoute,
+  ApiCatalogoRoute: ApiCatalogoRoute,
+  ApiCotizacionesRoute: ApiCotizacionesRoute,
+  ApiPedidosRoute: ApiPedidosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

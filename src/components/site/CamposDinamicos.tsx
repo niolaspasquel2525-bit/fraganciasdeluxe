@@ -1,6 +1,6 @@
 import { CAMPOS_PEDIDO_DEFAULT, type CampoPedido } from "@/lib/campos-pedido";
 
-/** Esta demo no tiene backend ni panel de admin: el formulario de pedido usa siempre estos campos. */
+/** Los campos vienen editados desde /admin (ver catalogo-remoto.ts); si no hay edición, usa estos de respaldo. */
 export function useCamposPedido(): CampoPedido[] {
   return CAMPOS_PEDIDO_DEFAULT;
 }

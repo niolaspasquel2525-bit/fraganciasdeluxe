@@ -17,6 +17,7 @@ import { ThemeVars } from "@/components/site/ThemeVars";
 import { BootLoader } from "@/components/site/BootLoader";
 import { CartProvider } from "@/contexts/CartContext";
 import { ModalProvider } from "@/contexts/ModalContext";
+import { cargarCatalogoRemoto } from "@/lib/catalogo-remoto";
 
 function NotFoundComponent() {
   return (
@@ -145,6 +146,10 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    cargarCatalogoRemoto();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -4,6 +4,7 @@ import { conBannerLocal, type CatalogoCategoria } from "@/lib/apariencia";
 import { CATEGORIAS } from "@/lib/categorias-data";
 import { cn } from "@/lib/utils";
 import { FotoPerfume } from "./FotoPerfume";
+import { useCatalogoActualizado } from "@/lib/catalogo-remoto";
 
 const RESPALDO: CatalogoCategoria[] = CATEGORIAS;
 
@@ -18,6 +19,7 @@ export function CategoriasNav({
   categoria: string;
   onSelect: (slug: string) => void;
 }) {
+  useCatalogoActualizado();
   const todas: CatalogoCategoria[] = RESPALDO.map(conBannerLocal);
   const items = PRINCIPALES.map(
     (slug) =>

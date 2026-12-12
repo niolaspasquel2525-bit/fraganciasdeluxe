@@ -206,8 +206,17 @@ Total: ${precio(total)}${codigoVale ? `\n\n🎁 Código ${codigoVale.codigo}: ${
 
 ${lineasDatos}`;
 
-    // Esta demo no tiene backend: no hay dónde guardar el pedido, así que se
-    // va directo a WhatsApp (igual que hacían las otras demos de este tipo).
+    // Respaldo del pedido para el panel admin — nunca bloquea ni interrumpe el envío por WhatsApp.
+    fetch("/api/pedidos", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        items,
+        campos_cliente: { ...valores, Ciudad: ciudad.trim() },
+        total,
+      }),
+    }).catch(() => {});
+
     setEnviando(false);
     vaciar();
     setValores({});

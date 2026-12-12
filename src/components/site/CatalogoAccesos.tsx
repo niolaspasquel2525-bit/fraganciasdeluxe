@@ -4,8 +4,10 @@ import { BAJO_PEDIDO, BOTELLAS_COMPLETAS, TABS_CATALOGO } from "@/lib/fragancias
 import { CONFIG_SITIO_DEFAULT, conBannerLocal } from "@/lib/apariencia";
 import { CATEGORIAS } from "@/lib/categorias-data";
 import { Ornament } from "./Ornament";
+import { useCatalogoActualizado } from "@/lib/catalogo-remoto";
 
 export function CatalogoAccesos() {
+  useCatalogoActualizado();
   const tiles = CATEGORIAS.map(conBannerLocal);
 
   const titulo = CONFIG_SITIO_DEFAULT.catalogo_titulo;

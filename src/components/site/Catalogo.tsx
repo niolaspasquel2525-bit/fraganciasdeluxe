@@ -28,6 +28,7 @@ import { CONFIG_SITIO_DEFAULT } from "@/lib/apariencia";
 import { Ornament } from "./Ornament";
 import { PlusBotella } from "./PlusBotella";
 import { textoUnidades, unidadesDe, useStockSellados } from "@/lib/stock-sellados";
+import { useCatalogoActualizado } from "@/lib/catalogo-remoto";
 import { toast } from "sonner";
 import { ProductoModal, opciones, precio, type Opcion } from "./ProductoModal";
 
@@ -243,6 +244,8 @@ function Tarjeta({ p, onVer }: { p: Perfume; onVer: (opcionInicial: number) => v
 
 function PedidoEspecial({ ejemplos }: { ejemplos: Perfume[] }) {
   const [busqueda, setBusqueda] = useState("");
+  const [nombre, setNombre] = useState("");
+  const [contacto, setContacto] = useState("");
 
   const mensaje = busqueda.trim()
     ? `Hola Fragancias Deluxe, quiero pedir "${busqueda.trim()}" en botella sellada (bajo pedido).`
@@ -260,17 +263,48 @@ function PedidoEspecial({ ejemplos }: { ejemplos: Perfume[] }) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          // Respaldo de la cotización para el panel admin — nunca bloquea la salida a WhatsApp.
+          if (nombre.trim() && contacto.trim() && busqueda.trim()) {
+            fetch("/api/cotizaciones", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                nombre: nombre.trim(),
+                contacto: contacto.trim(),
+                item: busqueda.trim(),
+              }),
+            }).catch(() => {});
+          }
           window.open(waLink(mensaje), "_blank", "noopener,noreferrer");
         }}
-        className="mt-8 flex flex-col gap-4 sm:flex-row"
+        className="mt-8 flex flex-col gap-4"
       >
         <input
           type="text"
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="¿Qué perfume buscas? (marca y nombre)"
+          required
           className="min-w-0 flex-1 rounded-lg border border-input bg-background/60 px-4 py-3 text-base text-foreground placeholder:text-muted-foreground/60 transition-colors focus:border-gold focus:outline-none"
         />
+        <div className="flex flex-col gap-4 sm:flex-row">
+          <input
+            type="text"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            placeholder="Tu nombre"
+            required
+            className="min-w-0 flex-1 rounded-lg border border-input bg-background/60 px-4 py-3 text-base text-foreground placeholder:text-muted-foreground/60 transition-colors focus:border-gold focus:outline-none"
+          />
+          <input
+            type="text"
+            value={contacto}
+            onChange={(e) => setContacto(e.target.value)}
+            placeholder="Tu celular / WhatsApp"
+            required
+            className="min-w-0 flex-1 rounded-lg border border-input bg-background/60 px-4 py-3 text-base text-foreground placeholder:text-muted-foreground/60 transition-colors focus:border-gold focus:outline-none"
+          />
+        </div>
         <button
           type="submit"
           className="label-caps shrink-0 border border-gold bg-gold px-6 py-3 text-background transition-colors hover:border-gold-bright hover:bg-gold-bright"
@@ -390,6 +424,7 @@ export function Catalogo({
   );
   const { activo, abrir, cerrar } = useModal();
   const productoAbierto = activo === "producto" ? seleccionado : null;
+  useCatalogoActualizado();
 
   useEffect(() => {
     if (!categoriaInicial) return;

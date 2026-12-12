@@ -74,6 +74,12 @@ export const CAMPOS_PEDIDO_DEFAULT: CampoPedido[] = [
   },
 ];
 
+/** Reemplaza los campos del pedido (en el mismo array, para que las referencias ya importadas se actualicen). */
+export function reemplazarCamposPedido(nuevos: CampoPedido[]) {
+  CAMPOS_PEDIDO_DEFAULT.length = 0;
+  CAMPOS_PEDIDO_DEFAULT.push(...nuevos);
+}
+
 export function slugifyClave(texto: string): string {
   const base = texto
     .normalize("NFD")
