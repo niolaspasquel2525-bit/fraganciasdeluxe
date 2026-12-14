@@ -1,5 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ClipboardList,
+  Droplet,
+  ExternalLink,
+  FileText,
+  LayoutGrid,
+  Layers,
+  LogOut,
+  MessageSquareQuote,
+  Package,
+  Ticket,
+  TrendingUp,
+  Users,
+} from "lucide-react";
 import { PERFUMES, SUBCATEGORIAS } from "@/lib/perfumes-data";
 import { CATEGORIAS as CATEGORIAS_SITIO } from "@/lib/categorias-data";
 import { obtenerCodigos, type CodigoPromo } from "@/lib/codigos";
@@ -7,6 +21,7 @@ import { CAMPOS_PEDIDO_DEFAULT, TIPOS_CAMPO, slugifyClave, type CampoPedido } fr
 import type { Perfume, Subcategoria } from "@/lib/fraganciasdeluxe";
 import type { CatalogoCategoria } from "@/lib/apariencia";
 import type { ItemCarrito } from "@/contexts/CartContext";
+import { Logo } from "@/components/site/Logo";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Panel — Fragancias Deluxe" }] }),
@@ -44,6 +59,26 @@ type Decant = {
   ml_restantes: number;
   agotado: boolean;
 };
+
+/**
+ * Mismo orden y estructura que el panel de nefertumdecants: Perfumes primero,
+ * luego Pedidos, nuestras herramientas de negocio, y al final las secciones
+ * de configuración del catálogo (Códigos/Categorías/Subcategorías/Formulario).
+ */
+const SECCIONES = [
+  { id: "perfumes", etiqueta: "Perfumes", Icono: Package },
+  { id: "pedidos", etiqueta: "Pedidos", Icono: ClipboardList },
+  { id: "cotizaciones", etiqueta: "Cotizaciones", Icono: MessageSquareQuote },
+  { id: "ventas", etiqueta: "Ventas", Icono: TrendingUp },
+  { id: "decants", etiqueta: "Decants", Icono: Droplet },
+  { id: "clientes", etiqueta: "Clientes", Icono: Users },
+  { id: "codigos", etiqueta: "Códigos", Icono: Ticket },
+  { id: "categorias", etiqueta: "Categorías", Icono: LayoutGrid },
+  { id: "subcategorias", etiqueta: "Subcategorías", Icono: Layers },
+  { id: "formulario", etiqueta: "Formulario", Icono: FileText },
+] as const;
+
+type SeccionId = (typeof SECCIONES)[number]["id"];
 
 function diasDesde(iso: string): number {
   return Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
@@ -204,12 +239,7 @@ function AdminPage() {
   const [comprobando, setComprobando] = useState(false);
   const [error, setError] = useState("");
 
-  const [catTab, setCatTab] = useState<"productos" | "categorias" | "subcategorias" | "codigos" | "campos">(
-    "productos",
-  );
-  const [tabPrincipal, setTabPrincipal] = useState<
-    "catalogo" | "pedidos" | "cotizaciones" | "ventas" | "decants" | "clientes"
-  >("catalogo");
+  const [seccion, setSeccion] = useState<SeccionId>("perfumes");
 
   const [productos, setProductos] = useState<Perfume[]>([]);
   const [categorias, setCategorias] = useState<CatalogoCategoria[]>([]);
@@ -229,6 +259,12 @@ function AdminPage() {
   const [decants, setDecants] = useState<Decant[]>([]);
   const [decantsCargados, setDecantsCargados] = useState(false);
   const [nuevoDecant, setNuevoDecant] = useState({ marca: "", nombre: "", ml_totales: "" });
+
+  const activoRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    activoRef.current?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [seccion]);
 
   const entrar = async (passwordIntento: string) => {
     setComprobando(true);
@@ -297,11 +333,11 @@ function AdminPage() {
   };
 
   useEffect(() => {
-    if (autenticado && tabPrincipal === "cotizaciones" && !cotizacionesCargadas) {
+    if (autenticado && seccion === "cotizaciones" && !cotizacionesCargadas) {
       void cargarCotizaciones();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autenticado, tabPrincipal]);
+  }, [autenticado, seccion]);
 
   const cargarDecants = async () => {
     try {
@@ -316,11 +352,11 @@ function AdminPage() {
   };
 
   useEffect(() => {
-    if (autenticado && tabPrincipal === "decants" && !decantsCargados) {
+    if (autenticado && seccion === "decants" && !decantsCargados) {
       void cargarDecants();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autenticado, tabPrincipal]);
+  }, [autenticado, seccion]);
 
   const guardarCatalogo = async () => {
     setGuardando(true);
@@ -464,244 +500,245 @@ function AdminPage() {
     );
   }
 
+  const botonGuardarCatalogo = (
+    <div className="mt-8 flex items-center gap-4 border-t border-border pt-6">
+      <button
+        type="button"
+        onClick={() => void guardarCatalogo()}
+        disabled={guardando}
+        className="label-caps border border-gold bg-gold px-6 py-3 text-xs text-background transition-colors hover:bg-gold-bright disabled:opacity-60"
+      >
+        {guardando ? "Guardando…" : "Guardar catálogo"}
+      </button>
+      {mensajeGuardado && <p className="text-sm text-muted-foreground">{mensajeGuardado}</p>}
+    </div>
+  );
+
   return (
-    <div className="min-h-[100dvh] bg-background px-4 py-10 text-foreground sm:px-8">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="display-italic text-3xl">Panel del negocio</h1>
-          <button
-            type="button"
-            onClick={() => {
-              sessionStorage.removeItem(CLAVE_SESION);
-              setAutenticado(false);
-              setPassword("");
-            }}
-            className="label-caps text-xs text-muted-foreground hover:text-foreground"
-          >
-            Cerrar sesión
-          </button>
-        </div>
-
-        <div className="mt-8 flex gap-2 border-b border-border">
-          {([
-            ["catalogo", "Catálogo"],
-            ["pedidos", `Pedidos (${pedidos.length})`],
-            ["cotizaciones", `Cotizaciones (${cotizaciones.length})`],
-            ["ventas", "Ventas"],
-            ["decants", "Decants"],
-            ["clientes", "Clientes"],
-          ] as const).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setTabPrincipal(id)}
-              className={`label-caps -mb-px border-b-2 px-4 py-3 text-xs transition-colors ${
-                tabPrincipal === id
-                  ? "border-gold text-gold"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
+    <div className="min-h-[100dvh] bg-background text-foreground">
+      <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8">
+          <span className="flex items-center gap-3">
+            <Logo size={36} />
+            <span className="label-caps hidden text-foreground sm:inline">Panel</span>
+          </span>
+          <div className="flex items-center gap-2">
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="label-caps flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-foreground transition-colors hover:border-gold hover:text-gold-bright"
             >
-              {label}
+              <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+              Ver página
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                sessionStorage.removeItem(CLAVE_SESION);
+                setAutenticado(false);
+                setPassword("");
+              }}
+              className="label-caps flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-muted-foreground transition-colors hover:border-gold hover:text-gold-bright"
+            >
+              <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
+              Salir
             </button>
-          ))}
+          </div>
         </div>
 
-        {tabPrincipal === "catalogo" && (
-          <div className="mt-6">
-            {!catalogoCargado ? (
-              <p className="text-sm text-muted-foreground">Cargando catálogo…</p>
-            ) : (
-              <>
-                <div className="flex flex-wrap gap-2">
-                  {([
-                    ["productos", `Productos (${productos.length})`],
-                    ["categorias", `Categorías (${categorias.length})`],
-                    ["subcategorias", `Subcategorías (${subcategorias.length})`],
-                    ["codigos", `Códigos (${codigos.length})`],
-                    ["campos", `Campos del pedido (${campos.length})`],
-                  ] as const).map(([id, label]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setCatTab(id)}
-                      className={`label-caps rounded-full border px-4 py-2 text-[0.7rem] transition-colors ${
-                        catTab === id
-                          ? "border-gold bg-gold text-background"
-                          : "border-border text-muted-foreground hover:border-gold/50 hover:text-foreground"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="mt-6">
-                  {catTab === "productos" && (
-                    <TablaEditable
-                      filas={productos}
-                      onChange={setProductos}
-                      onAgregar={() =>
-                        setProductos((ps) => [
-                          ...ps,
-                          {
-                            id: uid(),
-                            categoria: "Árabes",
-                            marca: "",
-                            nombre: "",
-                            acordes: "",
-                            precio_3ml: null,
-                            precio_5ml: null,
-                            precio_10ml: null,
-                            tamano_frasco: null,
-                            precio_frasco: null,
-                            estado: "Disponible",
-                            imagen_url: null,
-                            es_frasco_completo: false,
-                            es_bajo_pedido: false,
-                            genero: "Unisex",
-                            subcategoria_id: null,
-                            created_at: new Date().toISOString(),
-                          },
-                        ])
-                      }
-                      onQuitar={(id) => setProductos((ps) => ps.filter((p) => p.id !== id))}
-                      etiquetaAgregar="+ Agregar producto"
-                      columnas={[
-                        { key: "marca", label: "Marca", tipo: "text" },
-                        { key: "nombre", label: "Nombre", tipo: "text" },
-                        { key: "acordes", label: "Acordes", tipo: "text" },
-                        { key: "categoria", label: "Categoría", tipo: "select", opciones: ["Árabes", "Diseñador"] },
-                        { key: "genero", label: "Género", tipo: "select", opciones: ["Hombre", "Mujer", "Unisex"] },
-                        { key: "precio_frasco", label: "Precio ($)", tipo: "number" },
-                        { key: "estado", label: "Estado", tipo: "text" },
-                        { key: "es_bajo_pedido", label: "Bajo pedido", tipo: "checkbox" },
-                        { key: "imagen_url", label: "URL de imagen", tipo: "text" },
-                      ]}
-                    />
-                  )}
-
-                  {catTab === "categorias" && (
-                    <TablaEditable
-                      filas={categorias}
-                      onChange={setCategorias}
-                      onAgregar={() =>
-                        setCategorias((cs) => [
-                          ...cs,
-                          { id: uid(), slug: "", etiqueta: "", icono: null, imagen_url: null, visible: true, orden: cs.length },
-                        ])
-                      }
-                      onQuitar={(id) => setCategorias((cs) => cs.filter((c) => c.id !== id))}
-                      etiquetaAgregar="+ Agregar categoría"
-                      columnas={[
-                        { key: "etiqueta", label: "Etiqueta", tipo: "text" },
-                        { key: "slug", label: "Slug (identificador)", tipo: "text" },
-                        { key: "imagen_url", label: "URL de imagen", tipo: "text" },
-                        { key: "orden", label: "Orden", tipo: "number" },
-                        { key: "visible", label: "Visible", tipo: "checkbox" },
-                      ]}
-                    />
-                  )}
-
-                  {catTab === "subcategorias" && (
-                    <TablaEditable
-                      filas={subcategorias}
-                      onChange={setSubcategorias}
-                      onAgregar={() =>
-                        setSubcategorias((ss) => [
-                          ...ss,
-                          { id: uid(), categoria: "Árabes", nombre: "", orden: ss.length },
-                        ])
-                      }
-                      onQuitar={(id) => setSubcategorias((ss) => ss.filter((s) => s.id !== id))}
-                      etiquetaAgregar="+ Agregar subcategoría"
-                      columnas={[
-                        { key: "nombre", label: "Nombre", tipo: "text" },
-                        { key: "categoria", label: "Categoría", tipo: "select", opciones: ["Árabes", "Diseñador"] },
-                        { key: "orden", label: "Orden", tipo: "number" },
-                      ]}
-                    />
-                  )}
-
-                  {catTab === "codigos" && (
-                    <TablaEditable
-                      filas={codigos.map((c) => ({ ...c, id: c.codigo }))}
-                      onChange={(filas) => setCodigos(filas.map(({ id: _id, ...resto }) => resto))}
-                      onAgregar={() =>
-                        setCodigos((cs) => [
-                          ...cs,
-                          { codigo: "NUEVO", tipo: "porcentaje", valor: 10, descripcion: "", compra_minima: 0 },
-                        ])
-                      }
-                      onQuitar={(id) => setCodigos((cs) => cs.filter((c) => c.codigo !== id))}
-                      etiquetaAgregar="+ Agregar código"
-                      columnas={[
-                        { key: "codigo", label: "Código", tipo: "text" },
-                        { key: "tipo", label: "Tipo", tipo: "select", opciones: ["porcentaje", "monto", "decant_gratis"] },
-                        { key: "valor", label: "Valor", tipo: "number" },
-                        { key: "compra_minima", label: "Compra mínima ($)", tipo: "number" },
-                        { key: "descripcion", label: "Descripción", tipo: "text" },
-                      ]}
-                    />
-                  )}
-
-                  {catTab === "campos" && (
-                    <TablaEditable
-                      filas={campos}
-                      onChange={(filas) =>
-                        setCampos(
-                          filas.map((f) => ({
-                            ...f,
-                            clave: slugifyClave(f.etiqueta || f.clave),
-                          })),
-                        )
-                      }
-                      onAgregar={() =>
-                        setCampos((cs) => [
-                          ...cs,
-                          {
-                            id: uid(),
-                            clave: "nuevo_campo",
-                            etiqueta: "Nuevo campo",
-                            tipo: "texto",
-                            placeholder: "",
-                            requerido: true,
-                            activo: true,
-                            orden: cs.length,
-                          },
-                        ])
-                      }
-                      onQuitar={(id) => setCampos((cs) => cs.filter((c) => c.id !== id))}
-                      etiquetaAgregar="+ Agregar campo"
-                      columnas={[
-                        { key: "etiqueta", label: "Etiqueta", tipo: "text" },
-                        { key: "tipo", label: "Tipo", tipo: "select", opciones: TIPOS_CAMPO.map((t) => t.value) },
-                        { key: "placeholder", label: "Placeholder", tipo: "text" },
-                        { key: "orden", label: "Orden", tipo: "number" },
-                        { key: "requerido", label: "Obligatorio", tipo: "checkbox" },
-                        { key: "activo", label: "Activo", tipo: "checkbox" },
-                      ]}
-                    />
-                  )}
-                </div>
-
-                <div className="mt-8 flex items-center gap-4 border-t border-border pt-6">
+        <nav aria-label="Secciones del panel" className="border-t border-border/60">
+          <ul className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 py-2.5 sm:flex-wrap sm:overflow-visible sm:px-8 [&::-webkit-scrollbar]:hidden">
+            {SECCIONES.map(({ id, etiqueta, Icono }) => {
+              const activa = seccion === id;
+              const contador =
+                id === "pedidos" ? pedidos.length : id === "cotizaciones" ? cotizaciones.length : null;
+              return (
+                <li key={id} className="shrink-0">
                   <button
                     type="button"
-                    onClick={() => void guardarCatalogo()}
-                    disabled={guardando}
-                    className="label-caps border border-gold bg-gold px-6 py-3 text-xs text-background transition-colors hover:bg-gold-bright disabled:opacity-60"
+                    ref={activa ? activoRef : undefined}
+                    onClick={() => setSeccion(id)}
+                    aria-current={activa ? "page" : undefined}
+                    className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors ${
+                      activa
+                        ? "border-gold bg-gold text-background"
+                        : "border-border bg-background/60 text-foreground hover:border-gold hover:text-gold-bright"
+                    }`}
                   >
-                    {guardando ? "Guardando…" : "Guardar catálogo"}
+                    <Icono aria-hidden="true" className="h-4 w-4" />
+                    {etiqueta}
+                    {contador !== null && ` (${contador})`}
                   </button>
-                  {mensajeGuardado && <p className="text-sm text-muted-foreground">{mensajeGuardado}</p>}
-                </div>
-              </>
-            )}
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </header>
+
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
+        {!catalogoCargado &&
+          (["perfumes", "codigos", "categorias", "subcategorias", "formulario"] as const).includes(
+            seccion as "perfumes" | "codigos" | "categorias" | "subcategorias" | "formulario",
+          ) && <p className="text-sm text-muted-foreground">Cargando catálogo…</p>}
+
+        {seccion === "perfumes" && catalogoCargado && (
+          <div>
+            <TablaEditable
+              filas={productos}
+              onChange={setProductos}
+              onAgregar={() =>
+                setProductos((ps) => [
+                  ...ps,
+                  {
+                    id: uid(),
+                    categoria: "Árabes",
+                    marca: "",
+                    nombre: "",
+                    acordes: "",
+                    precio_3ml: null,
+                    precio_5ml: null,
+                    precio_10ml: null,
+                    tamano_frasco: null,
+                    precio_frasco: null,
+                    estado: "Disponible",
+                    imagen_url: null,
+                    es_frasco_completo: false,
+                    es_bajo_pedido: false,
+                    genero: "Unisex",
+                    subcategoria_id: null,
+                    created_at: new Date().toISOString(),
+                  },
+                ])
+              }
+              onQuitar={(id) => setProductos((ps) => ps.filter((p) => p.id !== id))}
+              etiquetaAgregar="+ Agregar producto"
+              columnas={[
+                { key: "marca", label: "Marca", tipo: "text" },
+                { key: "nombre", label: "Nombre", tipo: "text" },
+                { key: "acordes", label: "Acordes", tipo: "text" },
+                { key: "categoria", label: "Categoría", tipo: "select", opciones: ["Árabes", "Diseñador"] },
+                { key: "genero", label: "Género", tipo: "select", opciones: ["Hombre", "Mujer", "Unisex"] },
+                { key: "precio_frasco", label: "Precio ($)", tipo: "number" },
+                { key: "estado", label: "Estado", tipo: "text" },
+                { key: "es_bajo_pedido", label: "Bajo pedido", tipo: "checkbox" },
+                { key: "imagen_url", label: "URL de imagen", tipo: "text" },
+              ]}
+            />
+            {botonGuardarCatalogo}
           </div>
         )}
 
-        {tabPrincipal === "pedidos" && (
-          <div className="mt-6 overflow-x-auto rounded-lg border border-border">
+        {seccion === "codigos" && catalogoCargado && (
+          <div>
+            <TablaEditable
+              filas={codigos.map((c) => ({ ...c, id: c.codigo }))}
+              onChange={(filas) => setCodigos(filas.map(({ id: _id, ...resto }) => resto))}
+              onAgregar={() =>
+                setCodigos((cs) => [
+                  ...cs,
+                  { codigo: "NUEVO", tipo: "porcentaje", valor: 10, descripcion: "", compra_minima: 0 },
+                ])
+              }
+              onQuitar={(id) => setCodigos((cs) => cs.filter((c) => c.codigo !== id))}
+              etiquetaAgregar="+ Agregar código"
+              columnas={[
+                { key: "codigo", label: "Código", tipo: "text" },
+                { key: "tipo", label: "Tipo", tipo: "select", opciones: ["porcentaje", "monto", "decant_gratis"] },
+                { key: "valor", label: "Valor", tipo: "number" },
+                { key: "compra_minima", label: "Compra mínima ($)", tipo: "number" },
+                { key: "descripcion", label: "Descripción", tipo: "text" },
+              ]}
+            />
+            {botonGuardarCatalogo}
+          </div>
+        )}
+
+        {seccion === "categorias" && catalogoCargado && (
+          <div>
+            <TablaEditable
+              filas={categorias}
+              onChange={setCategorias}
+              onAgregar={() =>
+                setCategorias((cs) => [
+                  ...cs,
+                  { id: uid(), slug: "", etiqueta: "", icono: null, imagen_url: null, visible: true, orden: cs.length },
+                ])
+              }
+              onQuitar={(id) => setCategorias((cs) => cs.filter((c) => c.id !== id))}
+              etiquetaAgregar="+ Agregar categoría"
+              columnas={[
+                { key: "etiqueta", label: "Etiqueta", tipo: "text" },
+                { key: "slug", label: "Slug (identificador)", tipo: "text" },
+                { key: "imagen_url", label: "URL de imagen", tipo: "text" },
+                { key: "orden", label: "Orden", tipo: "number" },
+                { key: "visible", label: "Visible", tipo: "checkbox" },
+              ]}
+            />
+            {botonGuardarCatalogo}
+          </div>
+        )}
+
+        {seccion === "subcategorias" && catalogoCargado && (
+          <div>
+            <TablaEditable
+              filas={subcategorias}
+              onChange={setSubcategorias}
+              onAgregar={() =>
+                setSubcategorias((ss) => [...ss, { id: uid(), categoria: "Árabes", nombre: "", orden: ss.length }])
+              }
+              onQuitar={(id) => setSubcategorias((ss) => ss.filter((s) => s.id !== id))}
+              etiquetaAgregar="+ Agregar subcategoría"
+              columnas={[
+                { key: "nombre", label: "Nombre", tipo: "text" },
+                { key: "categoria", label: "Categoría", tipo: "select", opciones: ["Árabes", "Diseñador"] },
+                { key: "orden", label: "Orden", tipo: "number" },
+              ]}
+            />
+            {botonGuardarCatalogo}
+          </div>
+        )}
+
+        {seccion === "formulario" && catalogoCargado && (
+          <div>
+            <TablaEditable
+              filas={campos}
+              onChange={(filas) =>
+                setCampos(filas.map((f) => ({ ...f, clave: slugifyClave(f.etiqueta || f.clave) })))
+              }
+              onAgregar={() =>
+                setCampos((cs) => [
+                  ...cs,
+                  {
+                    id: uid(),
+                    clave: "nuevo_campo",
+                    etiqueta: "Nuevo campo",
+                    tipo: "texto",
+                    placeholder: "",
+                    requerido: true,
+                    activo: true,
+                    orden: cs.length,
+                  },
+                ])
+              }
+              onQuitar={(id) => setCampos((cs) => cs.filter((c) => c.id !== id))}
+              etiquetaAgregar="+ Agregar campo"
+              columnas={[
+                { key: "etiqueta", label: "Etiqueta", tipo: "text" },
+                { key: "tipo", label: "Tipo", tipo: "select", opciones: TIPOS_CAMPO.map((t) => t.value) },
+                { key: "placeholder", label: "Placeholder", tipo: "text" },
+                { key: "orden", label: "Orden", tipo: "number" },
+                { key: "requerido", label: "Obligatorio", tipo: "checkbox" },
+                { key: "activo", label: "Activo", tipo: "checkbox" },
+              ]}
+            />
+            {botonGuardarCatalogo}
+          </div>
+        )}
+
+        {seccion === "pedidos" && (
+          <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full min-w-[800px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-border bg-card/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
@@ -777,8 +814,8 @@ function AdminPage() {
           </div>
         )}
 
-        {tabPrincipal === "cotizaciones" && (
-          <div className="mt-6">
+        {seccion === "cotizaciones" && (
+          <div>
             <button
               type="button"
               onClick={() => setMostrarNuevaCotizacion((v) => !v)}
@@ -896,12 +933,10 @@ function AdminPage() {
           </div>
         )}
 
-        {tabPrincipal === "ventas" && (
-          <VentasTab pedidos={pedidos} />
-        )}
+        {seccion === "ventas" && <VentasTab pedidos={pedidos} />}
 
-        {tabPrincipal === "decants" && (
-          <div className="mt-6">
+        {seccion === "decants" && (
+          <div>
             <div className="grid gap-3 rounded-lg border border-border bg-card/30 p-4 sm:grid-cols-4">
               <input
                 type="text"
@@ -1004,7 +1039,7 @@ function AdminPage() {
           </div>
         )}
 
-        {tabPrincipal === "clientes" && <ClientesTab pedidos={pedidos} />}
+        {seccion === "clientes" && <ClientesTab pedidos={pedidos} />}
       </div>
     </div>
   );
@@ -1044,7 +1079,7 @@ function VentasTab({ pedidos }: { pedidos: Pedido[] }) {
     .slice(0, 5);
 
   return (
-    <div className="mt-6">
+    <div>
       <div className="grid gap-4 sm:grid-cols-3">
         {[
           ["Hoy", totalHoy],
@@ -1106,7 +1141,7 @@ function ClientesTab({ pedidos }: { pedidos: Pedido[] }) {
   const lista = Array.from(clientes.values()).sort((a, b) => b.total - a.total);
 
   return (
-    <div className="mt-6 overflow-x-auto rounded-lg border border-border">
+    <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-border bg-card/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
