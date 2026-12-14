@@ -16,6 +16,7 @@ import { Route as ConocenosRouteImport } from './routes/conocenos'
 import { Route as ResenasRouteImport } from './routes/resenas'
 import { Route as ApiCatalogoRouteImport } from './routes/api/catalogo'
 import { Route as ApiCotizacionesRouteImport } from './routes/api/cotizaciones'
+import { Route as ApiDecantsRouteImport } from './routes/api/decants'
 import { Route as ApiPedidosRouteImport } from './routes/api/pedidos'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +54,11 @@ const ApiCotizacionesRoute = ApiCotizacionesRouteImport.update({
   path: '/api/cotizaciones',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDecantsRoute = ApiDecantsRouteImport.update({
+  id: '/api/decants',
+  path: '/api/decants',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPedidosRoute = ApiPedidosRouteImport.update({
   id: '/api/pedidos',
   path: '/api/pedidos',
@@ -67,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/resenas': typeof ResenasRoute
   '/api/catalogo': typeof ApiCatalogoRoute
   '/api/cotizaciones': typeof ApiCotizacionesRoute
+  '/api/decants': typeof ApiDecantsRoute
   '/api/pedidos': typeof ApiPedidosRoute
 }
 export interface FileRoutesByTo {
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/resenas': typeof ResenasRoute
   '/api/catalogo': typeof ApiCatalogoRoute
   '/api/cotizaciones': typeof ApiCotizacionesRoute
+  '/api/decants': typeof ApiDecantsRoute
   '/api/pedidos': typeof ApiPedidosRoute
 }
 export interface FileRoutesById {
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/resenas': typeof ResenasRoute
   '/api/catalogo': typeof ApiCatalogoRoute
   '/api/cotizaciones': typeof ApiCotizacionesRoute
+  '/api/decants': typeof ApiDecantsRoute
   '/api/pedidos': typeof ApiPedidosRoute
 }
 export interface FileRouteTypes {
@@ -100,6 +109,7 @@ export interface FileRouteTypes {
     | '/resenas'
     | '/api/catalogo'
     | '/api/cotizaciones'
+    | '/api/decants'
     | '/api/pedidos'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/resenas'
     | '/api/catalogo'
     | '/api/cotizaciones'
+    | '/api/decants'
     | '/api/pedidos'
   id:
     | '__root__'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/resenas'
     | '/api/catalogo'
     | '/api/cotizaciones'
+    | '/api/decants'
     | '/api/pedidos'
   fileRoutesById: FileRoutesById
 }
@@ -131,6 +143,7 @@ export interface RootRouteChildren {
   ResenasRoute: typeof ResenasRoute
   ApiCatalogoRoute: typeof ApiCatalogoRoute
   ApiCotizacionesRoute: typeof ApiCotizacionesRoute
+  ApiDecantsRoute: typeof ApiDecantsRoute
   ApiPedidosRoute: typeof ApiPedidosRoute
 }
 
@@ -185,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCotizacionesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/decants': {
+      id: '/api/decants'
+      path: '/api/decants'
+      fullPath: '/api/decants'
+      preLoaderRoute: typeof ApiDecantsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/pedidos': {
       id: '/api/pedidos'
       path: '/api/pedidos'
@@ -203,6 +223,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResenasRoute: ResenasRoute,
   ApiCatalogoRoute: ApiCatalogoRoute,
   ApiCotizacionesRoute: ApiCotizacionesRoute,
+  ApiDecantsRoute: ApiDecantsRoute,
   ApiPedidosRoute: ApiPedidosRoute,
 }
 export const routeTree = rootRouteImport

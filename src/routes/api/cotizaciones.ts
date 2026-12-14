@@ -89,6 +89,7 @@ export const Route = createFileRoute("/api/cotizaciones")({
             access: "public",
             contentType: "application/json",
             addRandomSuffix: false,
+            cacheControlMaxAge: 0,
           });
           return json({ ok: true });
         } catch (e) {
@@ -114,6 +115,7 @@ export const Route = createFileRoute("/api/cotizaciones")({
             contentType: "application/json",
             addRandomSuffix: false,
             allowOverwrite: true,
+            cacheControlMaxAge: 0,
           });
           return json({ ok: true });
         } catch (e) {

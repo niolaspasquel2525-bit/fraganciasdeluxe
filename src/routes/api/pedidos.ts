@@ -87,6 +87,7 @@ export const Route = createFileRoute("/api/pedidos")({
             access: "public",
             contentType: "application/json",
             addRandomSuffix: false,
+            cacheControlMaxAge: 0,
           });
           return json({ ok: true, id: pedido.id });
         } catch (e) {
@@ -113,6 +114,7 @@ export const Route = createFileRoute("/api/pedidos")({
             contentType: "application/json",
             addRandomSuffix: false,
             allowOverwrite: true,
+            cacheControlMaxAge: 0,
           });
           return json({ ok: true });
         } catch (e) {

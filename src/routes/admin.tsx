@@ -34,6 +34,21 @@ type Cotizacion = {
   estado: "Nuevo" | "Respondido" | "Cerrado";
 };
 
+type Decant = {
+  id: string;
+  creado: string;
+  perfumeId: string;
+  marca: string;
+  nombre: string;
+  ml_totales: number;
+  ml_restantes: number;
+  agotado: boolean;
+};
+
+function diasDesde(iso: string): number {
+  return Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+}
+
 function telefonoDe(campos: Record<string, string>): string | null {
   const entradas = Object.entries(campos);
   for (const [clave, valor] of entradas) {
@@ -192,7 +207,9 @@ function AdminPage() {
   const [catTab, setCatTab] = useState<"productos" | "categorias" | "subcategorias" | "codigos" | "campos">(
     "productos",
   );
-  const [tabPrincipal, setTabPrincipal] = useState<"catalogo" | "pedidos" | "cotizaciones">("catalogo");
+  const [tabPrincipal, setTabPrincipal] = useState<
+    "catalogo" | "pedidos" | "cotizaciones" | "ventas" | "decants" | "clientes"
+  >("catalogo");
 
   const [productos, setProductos] = useState<Perfume[]>([]);
   const [categorias, setCategorias] = useState<CatalogoCategoria[]>([]);
@@ -206,6 +223,12 @@ function AdminPage() {
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [cotizaciones, setCotizaciones] = useState<Cotizacion[]>([]);
   const [cotizacionesCargadas, setCotizacionesCargadas] = useState(false);
+  const [mostrarNuevaCotizacion, setMostrarNuevaCotizacion] = useState(false);
+  const [nuevaCotizacion, setNuevaCotizacion] = useState({ nombre: "", contacto: "", item: "", notas: "" });
+
+  const [decants, setDecants] = useState<Decant[]>([]);
+  const [decantsCargados, setDecantsCargados] = useState(false);
+  const [nuevoDecant, setNuevoDecant] = useState({ marca: "", nombre: "", ml_totales: "" });
 
   const entrar = async (passwordIntento: string) => {
     setComprobando(true);
@@ -280,6 +303,25 @@ function AdminPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autenticado, tabPrincipal]);
 
+  const cargarDecants = async () => {
+    try {
+      const r = await fetch("/api/decants", { headers: { "x-admin-password": password } });
+      if (r.ok) {
+        const data = await r.json();
+        setDecants(data.decants ?? []);
+      }
+    } finally {
+      setDecantsCargados(true);
+    }
+  };
+
+  useEffect(() => {
+    if (autenticado && tabPrincipal === "decants" && !decantsCargados) {
+      void cargarDecants();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autenticado, tabPrincipal]);
+
   const guardarCatalogo = async () => {
     setGuardando(true);
     setMensajeGuardado(null);
@@ -317,6 +359,75 @@ function AdminPage() {
       method: "PATCH",
       headers: { "content-type": "application/json", "x-admin-password": password },
       body: JSON.stringify({ id, estado }),
+    }).catch(() => {});
+  };
+
+  const crearCotizacion = async () => {
+    const { nombre, contacto, item, notas } = nuevaCotizacion;
+    if (!nombre.trim() || !contacto.trim() || !item.trim()) return;
+    try {
+      const r = await fetch("/api/cotizaciones", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          nombre: nombre.trim(),
+          contacto: contacto.trim(),
+          item: item.trim(),
+          notas: notas.trim(),
+        }),
+      });
+      if (r.ok) {
+        setNuevaCotizacion({ nombre: "", contacto: "", item: "", notas: "" });
+        setMostrarNuevaCotizacion(false);
+        setCotizacionesCargadas(false);
+        void cargarCotizaciones();
+      }
+    } catch {
+      // el usuario puede reintentar desde el formulario
+    }
+  };
+
+  const crearDecant = async () => {
+    const mlTotales = Number(nuevoDecant.ml_totales);
+    if (!nuevoDecant.marca.trim() || !nuevoDecant.nombre.trim() || !Number.isFinite(mlTotales) || mlTotales <= 0) {
+      return;
+    }
+    try {
+      const r = await fetch("/api/decants", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-admin-password": password },
+        body: JSON.stringify({
+          marca: nuevoDecant.marca.trim(),
+          nombre: nuevoDecant.nombre.trim(),
+          ml_totales: mlTotales,
+        }),
+      });
+      if (r.ok) {
+        setNuevoDecant({ marca: "", nombre: "", ml_totales: "" });
+        setDecantsCargados(false);
+        void cargarDecants();
+      }
+    } catch {
+      // el usuario puede reintentar
+    }
+  };
+
+  const descontarMl = async (decant: Decant, ml: number) => {
+    const restante = Math.max(0, decant.ml_restantes - ml);
+    setDecants((ds) => ds.map((d) => (d.id === decant.id ? { ...d, ml_restantes: restante, agotado: restante <= 0 } : d)));
+    await fetch("/api/decants", {
+      method: "PATCH",
+      headers: { "content-type": "application/json", "x-admin-password": password },
+      body: JSON.stringify({ id: decant.id, ml_restantes: restante }),
+    }).catch(() => {});
+  };
+
+  const eliminarDecant = async (id: string) => {
+    setDecants((ds) => ds.filter((d) => d.id !== id));
+    await fetch("/api/decants", {
+      method: "DELETE",
+      headers: { "content-type": "application/json", "x-admin-password": password },
+      body: JSON.stringify({ id }),
     }).catch(() => {});
   };
 
@@ -376,6 +487,9 @@ function AdminPage() {
             ["catalogo", "Catálogo"],
             ["pedidos", `Pedidos (${pedidos.length})`],
             ["cotizaciones", `Cotizaciones (${cotizaciones.length})`],
+            ["ventas", "Ventas"],
+            ["decants", "Decants"],
+            ["clientes", "Clientes"],
           ] as const).map(([id, label]) => (
             <button
               key={id}
@@ -664,68 +778,375 @@ function AdminPage() {
         )}
 
         {tabPrincipal === "cotizaciones" && (
-          <div className="mt-6 overflow-x-auto rounded-lg border border-border">
-            <table className="w-full min-w-[720px] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-border bg-card/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
-                  <th className="px-3 py-2">Fecha</th>
-                  <th className="px-3 py-2">Nombre</th>
-                  <th className="px-3 py-2">Contacto</th>
-                  <th className="px-3 py-2">Producto</th>
-                  <th className="px-3 py-2">Estado</th>
-                  <th className="px-3 py-2" />
-                </tr>
-              </thead>
-              <tbody>
-                {cotizaciones.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="px-3 py-8 text-center text-muted-foreground">
-                      Todavía no hay cotizaciones.
-                    </td>
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={() => setMostrarNuevaCotizacion((v) => !v)}
+              className="label-caps border border-gold px-4 py-2 text-xs text-gold transition-colors hover:bg-gold hover:text-background"
+            >
+              {mostrarNuevaCotizacion ? "Cancelar" : "+ Nueva cotización"}
+            </button>
+
+            {mostrarNuevaCotizacion && (
+              <div className="mt-4 grid gap-3 rounded-lg border border-border bg-card/30 p-4 sm:grid-cols-2">
+                <input
+                  type="text"
+                  value={nuevaCotizacion.nombre}
+                  onChange={(e) => setNuevaCotizacion((v) => ({ ...v, nombre: e.target.value }))}
+                  placeholder="Nombre del cliente"
+                  className="rounded border border-input bg-background px-3 py-2 text-foreground"
+                />
+                <input
+                  type="text"
+                  value={nuevaCotizacion.contacto}
+                  onChange={(e) => setNuevaCotizacion((v) => ({ ...v, contacto: e.target.value }))}
+                  placeholder="Celular o contacto"
+                  className="rounded border border-input bg-background px-3 py-2 text-foreground"
+                />
+                <input
+                  type="text"
+                  value={nuevaCotizacion.item}
+                  onChange={(e) => setNuevaCotizacion((v) => ({ ...v, item: e.target.value }))}
+                  placeholder="Producto a cotizar"
+                  className="rounded border border-input bg-background px-3 py-2 text-foreground sm:col-span-2"
+                />
+                <textarea
+                  value={nuevaCotizacion.notas}
+                  onChange={(e) => setNuevaCotizacion((v) => ({ ...v, notas: e.target.value }))}
+                  placeholder="Notas (opcional)"
+                  rows={2}
+                  className="rounded border border-input bg-background px-3 py-2 text-foreground sm:col-span-2"
+                />
+                <button
+                  type="button"
+                  onClick={() => void crearCotizacion()}
+                  className="label-caps justify-self-start border border-gold bg-gold px-5 py-2 text-xs text-background transition-colors hover:bg-gold-bright sm:col-span-2"
+                >
+                  Guardar cotización
+                </button>
+              </div>
+            )}
+
+            <div className="mt-4 overflow-x-auto rounded-lg border border-border">
+              <table className="w-full min-w-[760px] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-card/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                    <th className="px-3 py-2">Fecha</th>
+                    <th className="px-3 py-2">Días</th>
+                    <th className="px-3 py-2">Nombre</th>
+                    <th className="px-3 py-2">Contacto</th>
+                    <th className="px-3 py-2">Producto</th>
+                    <th className="px-3 py-2">Estado</th>
+                    <th className="px-3 py-2" />
                   </tr>
-                )}
-                {cotizaciones.map((c) => {
-                  const digitos = c.contacto.replace(/\D/g, "");
-                  const esTelefono = digitos.length >= 9;
-                  return (
-                    <tr key={c.id} className="border-b border-border/50 align-top">
-                      <td className="px-3 py-3 whitespace-nowrap">{fecha(c.creado)}</td>
-                      <td className="px-3 py-3">{c.nombre}</td>
-                      <td className="px-3 py-3">{c.contacto}</td>
-                      <td className="px-3 py-3">{c.item}</td>
-                      <td className="px-3 py-3">
-                        <select
-                          value={c.estado}
-                          onChange={(e) => void cambiarEstadoCotizacion(c.id, e.target.value as Cotizacion["estado"])}
-                          className="rounded border border-input bg-background px-2 py-1 text-foreground"
-                        >
-                          {(["Nuevo", "Respondido", "Cerrado"] as const).map((e) => (
-                            <option key={e} value={e}>
-                              {e}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td className="px-3 py-3 whitespace-nowrap">
-                        {esTelefono && (
-                          <a
-                            href={waLinkNumero(digitos, `Hola ${c.nombre}, te escribo por tu consulta de "${c.item}".`)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs text-gold hover:underline"
-                          >
-                            Escribir por WhatsApp
-                          </a>
-                        )}
+                </thead>
+                <tbody>
+                  {cotizaciones.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="px-3 py-8 text-center text-muted-foreground">
+                        Todavía no hay cotizaciones.
                       </td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                  )}
+                  {cotizaciones.map((c) => {
+                    const digitos = c.contacto.replace(/\D/g, "");
+                    const esTelefono = digitos.length >= 9;
+                    const dias = diasDesde(c.creado);
+                    const pendienteVieja = c.estado === "Nuevo" && dias >= 2;
+                    return (
+                      <tr key={c.id} className="border-b border-border/50 align-top">
+                        <td className="px-3 py-3 whitespace-nowrap">{fecha(c.creado)}</td>
+                        <td className={`px-3 py-3 whitespace-nowrap ${pendienteVieja ? "font-semibold text-destructive" : ""}`}>
+                          {dias === 0 ? "Hoy" : `${dias} d`}
+                        </td>
+                        <td className="px-3 py-3">{c.nombre}</td>
+                        <td className="px-3 py-3">{c.contacto}</td>
+                        <td className="px-3 py-3">{c.item}</td>
+                        <td className="px-3 py-3">
+                          <select
+                            value={c.estado}
+                            onChange={(e) => void cambiarEstadoCotizacion(c.id, e.target.value as Cotizacion["estado"])}
+                            className="rounded border border-input bg-background px-2 py-1 text-foreground"
+                          >
+                            {(["Nuevo", "Respondido", "Cerrado"] as const).map((e) => (
+                              <option key={e} value={e}>
+                                {e}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="px-3 py-3 whitespace-nowrap">
+                          {esTelefono && (
+                            <a
+                              href={waLinkNumero(digitos, `Hola ${c.nombre}, te escribo por tu consulta de "${c.item}".`)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-gold hover:underline"
+                            >
+                              Escribir por WhatsApp
+                            </a>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
+
+        {tabPrincipal === "ventas" && (
+          <VentasTab pedidos={pedidos} />
+        )}
+
+        {tabPrincipal === "decants" && (
+          <div className="mt-6">
+            <div className="grid gap-3 rounded-lg border border-border bg-card/30 p-4 sm:grid-cols-4">
+              <input
+                type="text"
+                value={nuevoDecant.marca}
+                onChange={(e) => setNuevoDecant((v) => ({ ...v, marca: e.target.value }))}
+                placeholder="Marca"
+                className="rounded border border-input bg-background px-3 py-2 text-foreground"
+              />
+              <input
+                type="text"
+                value={nuevoDecant.nombre}
+                onChange={(e) => setNuevoDecant((v) => ({ ...v, nombre: e.target.value }))}
+                placeholder="Nombre del perfume"
+                className="rounded border border-input bg-background px-3 py-2 text-foreground"
+              />
+              <input
+                type="number"
+                value={nuevoDecant.ml_totales}
+                onChange={(e) => setNuevoDecant((v) => ({ ...v, ml_totales: e.target.value }))}
+                placeholder="ml del frasco"
+                className="rounded border border-input bg-background px-3 py-2 text-foreground"
+              />
+              <button
+                type="button"
+                onClick={() => void crearDecant()}
+                className="label-caps border border-gold bg-gold px-4 py-2 text-xs text-background transition-colors hover:bg-gold-bright"
+              >
+                + Registrar frasco abierto
+              </button>
+            </div>
+
+            {!decantsCargados ? (
+              <p className="mt-6 text-sm text-muted-foreground">Cargando…</p>
+            ) : (
+              <div className="mt-4 overflow-x-auto rounded-lg border border-border">
+                <table className="w-full min-w-[760px] border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-border bg-card/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                      <th className="px-3 py-2">Perfume</th>
+                      <th className="px-3 py-2">Abierto</th>
+                      <th className="px-3 py-2">ml totales</th>
+                      <th className="px-3 py-2">ml restantes</th>
+                      <th className="px-3 py-2">Descontar</th>
+                      <th className="px-3 py-2" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {decants.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="px-3 py-8 text-center text-muted-foreground">
+                          No hay frascos abiertos registrados.
+                        </td>
+                      </tr>
+                    )}
+                    {decants.map((d) => {
+                      const porcentaje = d.ml_totales > 0 ? (d.ml_restantes / d.ml_totales) * 100 : 0;
+                      const bajo = porcentaje <= 15 && !d.agotado;
+                      return (
+                        <tr key={d.id} className="border-b border-border/50 align-top">
+                          <td className="px-3 py-3">
+                            {d.marca} {d.nombre}
+                          </td>
+                          <td className="px-3 py-3 whitespace-nowrap">{fecha(d.creado)}</td>
+                          <td className="px-3 py-3">{d.ml_totales} ml</td>
+                          <td className={`px-3 py-3 font-semibold ${d.agotado ? "text-destructive" : bajo ? "text-destructive" : ""}`}>
+                            {d.agotado ? "Agotado" : `${d.ml_restantes} ml`}
+                            {bajo && !d.agotado && " — ¡Se está acabando!"}
+                          </td>
+                          <td className="px-3 py-3">
+                            <div className="flex gap-1">
+                              {[3, 5, 10].map((ml) => (
+                                <button
+                                  key={ml}
+                                  type="button"
+                                  disabled={d.agotado || d.ml_restantes < ml}
+                                  onClick={() => void descontarMl(d, ml)}
+                                  className="rounded border border-border px-2 py-1 text-xs text-foreground transition-colors hover:border-gold disabled:opacity-40"
+                                >
+                                  -{ml} ml
+                                </button>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="px-3 py-3 text-right">
+                            <button
+                              type="button"
+                              onClick={() => void eliminarDecant(d.id)}
+                              className="text-xs text-destructive hover:underline"
+                            >
+                              Quitar
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {tabPrincipal === "clientes" && <ClientesTab pedidos={pedidos} />}
       </div>
+    </div>
+  );
+}
+
+function VentasTab({ pedidos }: { pedidos: Pedido[] }) {
+  const activos = pedidos.filter((p) => p.estado !== "Cancelado");
+  const ahora = Date.now();
+  const unDia = 86_400_000;
+  const inicioHoy = new Date();
+  inicioHoy.setHours(0, 0, 0, 0);
+  const haceUnaSemana = ahora - 7 * unDia;
+  const inicioMes = new Date();
+  inicioMes.setDate(1);
+  inicioMes.setHours(0, 0, 0, 0);
+
+  const sumaDesde = (desde: number) =>
+    activos
+      .filter((p) => new Date(p.creado).getTime() >= desde)
+      .reduce((acc, p) => acc + p.total, 0);
+
+  const totalHoy = sumaDesde(inicioHoy.getTime());
+  const totalSemana = sumaDesde(haceUnaSemana);
+  const totalMes = sumaDesde(inicioMes.getTime());
+
+  const conteoProductos = new Map<string, { nombre: string; cantidad: number }>();
+  for (const p of activos) {
+    for (const it of p.items) {
+      const clave = `${it.marca} ${it.nombre}`;
+      const actual = conteoProductos.get(clave) ?? { nombre: clave, cantidad: 0 };
+      actual.cantidad += it.cantidad;
+      conteoProductos.set(clave, actual);
+    }
+  }
+  const topProductos = Array.from(conteoProductos.values())
+    .sort((a, b) => b.cantidad - a.cantidad)
+    .slice(0, 5);
+
+  return (
+    <div className="mt-6">
+      <div className="grid gap-4 sm:grid-cols-3">
+        {[
+          ["Hoy", totalHoy],
+          ["Últimos 7 días", totalSemana],
+          ["Este mes", totalMes],
+        ].map(([label, valor]) => (
+          <div key={label as string} className="rounded-lg border border-border bg-card/30 p-5">
+            <p className="label-caps text-xs text-muted-foreground">{label}</p>
+            <p className="display-italic mt-2 text-3xl text-foreground">${(valor as number).toFixed(2)}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-8">
+        <p className="label-caps text-xs text-muted-foreground">Más vendidos</p>
+        <div className="mt-3 overflow-x-auto rounded-lg border border-border">
+          <table className="w-full min-w-[420px] border-collapse text-sm">
+            <tbody>
+              {topProductos.length === 0 && (
+                <tr>
+                  <td className="px-3 py-6 text-center text-muted-foreground">Todavía no hay pedidos registrados.</td>
+                </tr>
+              )}
+              {topProductos.map((p) => (
+                <tr key={p.nombre} className="border-b border-border/50">
+                  <td className="px-3 py-2">{p.nombre}</td>
+                  <td className="px-3 py-2 text-right text-muted-foreground">{p.cantidad} unidades</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ClientesTab({ pedidos }: { pedidos: Pedido[] }) {
+  type Cliente = {
+    clave: string;
+    nombre: string;
+    telefono: string | null;
+    pedidos: number;
+    total: number;
+    ultimo: string;
+  };
+
+  const clientes = new Map<string, Cliente>();
+  for (const p of pedidos) {
+    const telefono = telefonoDe(p.campos_cliente);
+    const nombre = Object.values(p.campos_cliente)[0] ?? "Cliente";
+    const clave = telefono ?? nombre;
+    const actual = clientes.get(clave) ?? { clave, nombre, telefono, pedidos: 0, total: 0, ultimo: p.creado };
+    actual.pedidos += 1;
+    actual.total += p.total;
+    if (p.creado > actual.ultimo) actual.ultimo = p.creado;
+    clientes.set(clave, actual);
+  }
+  const lista = Array.from(clientes.values()).sort((a, b) => b.total - a.total);
+
+  return (
+    <div className="mt-6 overflow-x-auto rounded-lg border border-border">
+      <table className="w-full min-w-[640px] border-collapse text-sm">
+        <thead>
+          <tr className="border-b border-border bg-card/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <th className="px-3 py-2">Cliente</th>
+            <th className="px-3 py-2">Pedidos</th>
+            <th className="px-3 py-2">Total comprado</th>
+            <th className="px-3 py-2">Último pedido</th>
+            <th className="px-3 py-2" />
+          </tr>
+        </thead>
+        <tbody>
+          {lista.length === 0 && (
+            <tr>
+              <td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">
+                Todavía no hay clientes registrados.
+              </td>
+            </tr>
+          )}
+          {lista.map((c) => (
+            <tr key={c.clave} className="border-b border-border/50">
+              <td className="px-3 py-3">{c.nombre}</td>
+              <td className="px-3 py-3">{c.pedidos}</td>
+              <td className="px-3 py-3">${c.total.toFixed(2)}</td>
+              <td className="px-3 py-3 whitespace-nowrap">{fecha(c.ultimo)}</td>
+              <td className="px-3 py-3 whitespace-nowrap">
+                {c.telefono && (
+                  <a
+                    href={waLinkNumero(c.telefono, `Hola ${c.nombre}, te escribo de Fragancias Deluxe.`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-gold hover:underline"
+                  >
+                    Escribir por WhatsApp
+                  </a>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
