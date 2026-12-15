@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://thesamparfums.vercel.app/sitemap.xml
+Sitemap: https://fraganciasdeluxe.vercel.app/sitemap.xml
