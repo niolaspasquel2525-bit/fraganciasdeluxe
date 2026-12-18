@@ -19,7 +19,7 @@ function Tarjeta({ p }: { p: NuevoIngreso }) {
           categoria: p.categoria as (typeof TABS_CATALOGO)[number],
           buscar: p.nombre,
         }}
-        className="group block overflow-hidden rounded-2xl border border-border bg-background shadow-sm transition-colors hover:border-gold/60"
+        className="group block overflow-hidden rounded-2xl border border-border bg-background shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-[0_22px_48px_-26px_rgba(180,146,76,0.55)]"
       >
         <span className="relative block aspect-square bg-white">
           <span className="label-caps absolute top-2 left-2 z-10 flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[0.55rem] text-background shadow">

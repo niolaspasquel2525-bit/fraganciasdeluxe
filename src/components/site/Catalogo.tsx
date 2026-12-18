@@ -119,7 +119,7 @@ function Tarjeta({ p, onVer }: { p: Perfume; onVer: (opcionInicial: number) => v
       >
         <span
           className={cn(
-            "relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-border",
+            "relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-border transition-all duration-300 group-hover:-translate-y-1 group-hover:border-gold/50 group-hover:shadow-[0_22px_48px_-26px_rgba(180,146,76,0.55)]",
             p.imagen_url ? "bg-white" : "bg-gradient-to-br from-gold/15 via-card/40 to-transparent",
           )}
         >
@@ -228,7 +228,7 @@ function Tarjeta({ p, onVer }: { p: Perfume; onVer: (opcionInicial: number) => v
             type="button"
             onClick={onAgregarCarrito}
             disabled={agotado}
-            className="label-caps mt-2.5 w-full border border-gold bg-gold px-1 py-3 text-[0.62rem] font-semibold tracking-[0.1em] whitespace-nowrap text-background transition-colors hover:border-gold-bright hover:bg-gold-bright disabled:cursor-not-allowed disabled:border-border disabled:bg-transparent disabled:text-muted-foreground disabled:hover:bg-transparent"
+            className="label-caps mt-2.5 w-full border border-gold bg-gold px-1 py-3 text-[0.62rem] font-semibold tracking-[0.1em] whitespace-nowrap text-background transition-all hover:border-gold-bright hover:bg-gold-bright active:scale-[0.97] disabled:cursor-not-allowed disabled:border-border disabled:bg-transparent disabled:text-muted-foreground disabled:hover:bg-transparent disabled:active:scale-100"
           >
             {agotado
               ? "Agotado"

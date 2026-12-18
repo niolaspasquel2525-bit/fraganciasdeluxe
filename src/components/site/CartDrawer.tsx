@@ -565,7 +565,7 @@ ${lineasDatos}`;
                 <button
                   type="submit"
                   disabled={enviando}
-                  className="animate-in flex items-center justify-center gap-3 rounded-full bg-[#25D366] px-8 py-4 text-base font-semibold tracking-wide text-white shadow-[0_10px_28px_-10px_rgba(37,211,102,0.9)] transition-colors duration-500 fade-in hover:bg-[#1ebe5b] disabled:opacity-60"
+                  className="animate-in flex items-center justify-center gap-3 rounded-full bg-[#25D366] px-8 py-4 text-base font-semibold tracking-wide text-white shadow-[0_10px_28px_-10px_rgba(37,211,102,0.9)] transition-all duration-500 fade-in hover:bg-[#1ebe5b] hover:shadow-[0_14px_34px_-10px_rgba(37,211,102,1)] active:scale-[0.97] disabled:opacity-60 disabled:active:scale-100"
                 >
                   <IconoWhatsApp className="h-6 w-6" />
                   {enviando ? "Enviando…" : "Enviar pedido por WhatsApp"}
