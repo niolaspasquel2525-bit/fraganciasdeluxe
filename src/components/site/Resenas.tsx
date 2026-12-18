@@ -21,7 +21,7 @@ function TarjetaResena({ r, onAbrir }: { r: Resena; onAbrir: () => void }) {
         type="button"
         onClick={onAbrir}
         aria-label="Abrir reseña completa"
-        className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-background text-left shadow-sm transition-colors hover:border-gold/60"
+        className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-background text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-[0_22px_48px_-26px_rgba(180,146,76,0.55)]"
       >
         <img
           src={r.imagen}
@@ -99,7 +99,7 @@ function DetalleResena({ r, onCerrar }: { r: Resena; onCerrar: () => void }) {
           <Link
             to="/catalogo"
             onClick={onCerrar}
-            className="label-caps mt-3 block rounded-full border border-gold bg-gold px-8 py-3.5 text-center text-background transition-colors hover:border-gold-bright hover:bg-gold-bright"
+            className="label-caps mt-3 block rounded-full border border-gold bg-gold px-8 py-3.5 text-center text-background transition-all hover:border-gold-bright hover:bg-gold-bright active:scale-[0.97]"
           >
             Empieza tu nueva experiencia
           </Link>
@@ -147,7 +147,7 @@ export function Resenas() {
         <div className="mt-8 text-center">
           <Link
             to="/resenas"
-            className="label-caps inline-flex items-center gap-2 border border-gold bg-gold px-8 py-3 text-background transition-colors hover:border-gold-bright hover:bg-gold-bright"
+            className="label-caps inline-flex items-center gap-2 border border-gold bg-gold px-8 py-3 text-background transition-all hover:border-gold-bright hover:bg-gold-bright active:scale-[0.97]"
           >
             <MessageSquareQuote aria-hidden="true" className="h-4 w-4" />
             Deja tu reseña

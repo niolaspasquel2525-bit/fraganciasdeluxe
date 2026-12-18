@@ -113,7 +113,7 @@ function ConocenosPage() {
           <div className="mt-14 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <Link
               to="/catalogo"
-              className="label-caps w-full border border-gold bg-gold px-9 py-4 text-center text-background transition-colors hover:border-gold-bright hover:bg-gold-bright sm:w-auto"
+              className="label-caps w-full border border-gold bg-gold px-9 py-4 text-center text-background transition-all hover:border-gold-bright hover:bg-gold-bright active:scale-[0.97] sm:w-auto"
             >
               Ver catálogo
             </Link>
@@ -121,7 +121,7 @@ function ConocenosPage() {
               href={waLink("Hola Fragancias Deluxe, quisiera más información.")}
               target="_blank"
               rel="noopener noreferrer"
-              className="label-caps w-full border border-border px-9 py-4 text-center text-foreground transition-colors hover:border-gold hover:text-gold-bright sm:w-auto"
+              className="label-caps w-full border border-border px-9 py-4 text-center text-foreground transition-all hover:border-gold hover:text-gold-bright active:scale-[0.97] sm:w-auto"
             >
               Escríbenos
             </a>

@@ -169,7 +169,7 @@ function ResenasPage() {
               <button
                 type="submit"
                 disabled={enviando}
-                className="label-caps border border-gold bg-gold px-9 py-4 text-background transition-colors hover:border-gold-bright hover:bg-gold-bright disabled:opacity-60"
+                className="label-caps border border-gold bg-gold px-9 py-4 text-background transition-all hover:border-gold-bright hover:bg-gold-bright active:scale-[0.97] disabled:opacity-60 disabled:active:scale-100"
               >
                 {enviando ? "Enviando…" : "Enviar reseña"}
               </button>
