@@ -5,6 +5,7 @@ import {
   Droplet,
   ExternalLink,
   FileText,
+  Inbox,
   LayoutGrid,
   Layers,
   LogOut,
@@ -14,6 +15,7 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
+import { IconoWhatsApp } from "@/components/site/IconoWhatsApp";
 import { PERFUMES, SUBCATEGORIAS } from "@/lib/perfumes-data";
 import { CATEGORIAS as CATEGORIAS_SITIO } from "@/lib/categorias-data";
 import { obtenerCodigos, type CodigoPromo } from "@/lib/codigos";
@@ -118,6 +120,47 @@ function uid() {
   return crypto.randomUUID();
 }
 
+/** Color del pill de estado según su significado (nuevo/pendiente, en curso, cerrado bien, cancelado). */
+function claseEstado(estado: string): string {
+  switch (estado) {
+    case "Nuevo":
+      return "border-gold/60 bg-gold/15 text-gold-bright";
+    case "Confirmado":
+    case "Respondido":
+    case "Enviado":
+      return "border-[#2f8f5f]/50 bg-[#2f8f5f]/15 text-[#3fb377]";
+    case "Cerrado":
+      return "border-border bg-card/60 text-muted-foreground";
+    case "Cancelado":
+      return "border-destructive/50 bg-destructive/15 text-destructive";
+    default:
+      return "border-border bg-background text-foreground";
+  }
+}
+
+function BotonWhatsApp({ href }: { href: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1.5 rounded-full border border-[#25D366]/40 bg-[#25D366]/10 px-3 py-1.5 text-xs font-medium text-[#1ebe5b] transition-all hover:border-[#25D366] hover:bg-[#25D366]/20 active:scale-[0.96]"
+    >
+      <IconoWhatsApp className="h-3.5 w-3.5" />
+      WhatsApp
+    </a>
+  );
+}
+
+function EstadoVacio({ texto }: { texto: string }) {
+  return (
+    <div className="flex flex-col items-center gap-2.5 px-3 py-12 text-center text-muted-foreground">
+      <Inbox aria-hidden="true" className="h-8 w-8 text-muted-foreground/50" />
+      <p className="text-sm">{texto}</p>
+    </div>
+  );
+}
+
 type Columna<T> = {
   key: keyof T;
   label: string;
@@ -161,8 +204,8 @@ function TablaEditable<T extends { id: string }>({
           <tbody>
             {filas.length === 0 && (
               <tr>
-                <td colSpan={columnas.length + 1} className="px-2 py-6 text-center text-muted-foreground">
-                  Sin filas todavía.
+                <td colSpan={columnas.length + 1}>
+                  <EstadoVacio texto="Sin filas todavía." />
                 </td>
               </tr>
             )}
@@ -225,7 +268,7 @@ function TablaEditable<T extends { id: string }>({
       <button
         type="button"
         onClick={onAgregar}
-        className="label-caps mt-3 border border-gold px-4 py-2 text-xs text-gold transition-colors hover:bg-gold hover:text-background"
+        className="label-caps mt-3 border border-gold px-4 py-2 text-xs text-gold transition-all hover:bg-gold hover:text-background active:scale-[0.97]"
       >
         {etiquetaAgregar}
       </button>
@@ -475,9 +518,10 @@ function AdminPage() {
             e.preventDefault();
             void entrar(password);
           }}
-          className="w-full max-w-sm rounded-2xl border border-border bg-card/40 p-8"
+          className="w-full max-w-sm rounded-2xl border border-border bg-card/40 p-8 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.5)]"
         >
-          <h1 className="display-italic text-2xl text-foreground">Panel Fragancias Deluxe</h1>
+          <Logo size={44} />
+          <h1 className="display-italic mt-4 text-2xl text-foreground">Panel Fragancias Deluxe</h1>
           <p className="mt-2 text-sm text-muted-foreground">Ingresa la contraseña del negocio.</p>
           <input
             type="password"
@@ -491,7 +535,7 @@ function AdminPage() {
           <button
             type="submit"
             disabled={comprobando || !password}
-            className="label-caps mt-5 w-full border border-gold bg-gold px-4 py-3 text-background transition-colors hover:bg-gold-bright disabled:opacity-60"
+            className="label-caps mt-5 w-full border border-gold bg-gold px-4 py-3 text-background transition-all hover:bg-gold-bright active:scale-[0.97] disabled:opacity-60 disabled:active:scale-100"
           >
             {comprobando ? "Entrando…" : "Entrar"}
           </button>
@@ -506,7 +550,7 @@ function AdminPage() {
         type="button"
         onClick={() => void guardarCatalogo()}
         disabled={guardando}
-        className="label-caps border border-gold bg-gold px-6 py-3 text-xs text-background transition-colors hover:bg-gold-bright disabled:opacity-60"
+        className="label-caps border border-gold bg-gold px-6 py-3 text-xs text-background transition-all hover:bg-gold-bright active:scale-[0.97] disabled:opacity-60 disabled:active:scale-100"
       >
         {guardando ? "Guardando…" : "Guardar catálogo"}
       </button>
@@ -753,15 +797,15 @@ function AdminPage() {
               <tbody>
                 {pedidos.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-3 py-8 text-center text-muted-foreground">
-                      Todavía no hay pedidos.
+                    <td colSpan={6}>
+                      <EstadoVacio texto="Todavía no hay pedidos. Aparecerán aquí en cuanto alguien complete el carrito." />
                     </td>
                   </tr>
                 )}
                 {pedidos.map((p) => {
                   const telefono = telefonoDe(p.campos_cliente);
                   return (
-                    <tr key={p.id} className="border-b border-border/50 align-top">
+                    <tr key={p.id} className="border-b border-border/50 align-top transition-colors hover:bg-card/40">
                       <td className="px-3 py-3 whitespace-nowrap">{fecha(p.creado)}</td>
                       <td className="px-3 py-3">
                         {Object.entries(p.campos_cliente).map(([k, v]) => (
@@ -782,7 +826,7 @@ function AdminPage() {
                         <select
                           value={p.estado}
                           onChange={(e) => void cambiarEstadoPedido(p.id, e.target.value as Pedido["estado"])}
-                          className="rounded border border-input bg-background px-2 py-1 text-foreground"
+                          className={`rounded-full border px-3 py-1 text-xs font-medium ${claseEstado(p.estado)}`}
                         >
                           {(["Nuevo", "Confirmado", "Enviado", "Cancelado"] as const).map((e) => (
                             <option key={e} value={e}>
@@ -793,17 +837,12 @@ function AdminPage() {
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap">
                         {telefono && (
-                          <a
+                          <BotonWhatsApp
                             href={waLinkNumero(
                               telefono,
                               `Hola, te escribo por tu pedido de Fragancias Deluxe del ${fecha(p.creado)}.`,
                             )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs text-gold hover:underline"
-                          >
-                            Escribir por WhatsApp
-                          </a>
+                          />
                         )}
                       </td>
                     </tr>
@@ -819,7 +858,7 @@ function AdminPage() {
             <button
               type="button"
               onClick={() => setMostrarNuevaCotizacion((v) => !v)}
-              className="label-caps border border-gold px-4 py-2 text-xs text-gold transition-colors hover:bg-gold hover:text-background"
+              className="label-caps border border-gold px-4 py-2 text-xs text-gold transition-all hover:bg-gold hover:text-background active:scale-[0.97]"
             >
               {mostrarNuevaCotizacion ? "Cancelar" : "+ Nueva cotización"}
             </button>
@@ -857,7 +896,7 @@ function AdminPage() {
                 <button
                   type="button"
                   onClick={() => void crearCotizacion()}
-                  className="label-caps justify-self-start border border-gold bg-gold px-5 py-2 text-xs text-background transition-colors hover:bg-gold-bright sm:col-span-2"
+                  className="label-caps justify-self-start border border-gold bg-gold px-5 py-2 text-xs text-background transition-all hover:bg-gold-bright active:scale-[0.97] sm:col-span-2"
                 >
                   Guardar cotización
                 </button>
@@ -880,8 +919,8 @@ function AdminPage() {
                 <tbody>
                   {cotizaciones.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="px-3 py-8 text-center text-muted-foreground">
-                        Todavía no hay cotizaciones.
+                      <td colSpan={7}>
+                        <EstadoVacio texto="Todavía no hay cotizaciones. Las de 'bajo pedido' del sitio aparecen aquí." />
                       </td>
                     </tr>
                   )}
@@ -891,7 +930,7 @@ function AdminPage() {
                     const dias = diasDesde(c.creado);
                     const pendienteVieja = c.estado === "Nuevo" && dias >= 2;
                     return (
-                      <tr key={c.id} className="border-b border-border/50 align-top">
+                      <tr key={c.id} className="border-b border-border/50 align-top transition-colors hover:bg-card/40">
                         <td className="px-3 py-3 whitespace-nowrap">{fecha(c.creado)}</td>
                         <td className={`px-3 py-3 whitespace-nowrap ${pendienteVieja ? "font-semibold text-destructive" : ""}`}>
                           {dias === 0 ? "Hoy" : `${dias} d`}
@@ -903,7 +942,7 @@ function AdminPage() {
                           <select
                             value={c.estado}
                             onChange={(e) => void cambiarEstadoCotizacion(c.id, e.target.value as Cotizacion["estado"])}
-                            className="rounded border border-input bg-background px-2 py-1 text-foreground"
+                            className={`rounded-full border px-3 py-1 text-xs font-medium ${claseEstado(c.estado)}`}
                           >
                             {(["Nuevo", "Respondido", "Cerrado"] as const).map((e) => (
                               <option key={e} value={e}>
@@ -914,14 +953,9 @@ function AdminPage() {
                         </td>
                         <td className="px-3 py-3 whitespace-nowrap">
                           {esTelefono && (
-                            <a
+                            <BotonWhatsApp
                               href={waLinkNumero(digitos, `Hola ${c.nombre}, te escribo por tu consulta de "${c.item}".`)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs text-gold hover:underline"
-                            >
-                              Escribir por WhatsApp
-                            </a>
+                            />
                           )}
                         </td>
                       </tr>
@@ -962,7 +996,7 @@ function AdminPage() {
               <button
                 type="button"
                 onClick={() => void crearDecant()}
-                className="label-caps border border-gold bg-gold px-4 py-2 text-xs text-background transition-colors hover:bg-gold-bright"
+                className="label-caps border border-gold bg-gold px-4 py-2 text-xs text-background transition-all hover:bg-gold-bright active:scale-[0.97]"
               >
                 + Registrar frasco abierto
               </button>
@@ -986,8 +1020,8 @@ function AdminPage() {
                   <tbody>
                     {decants.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="px-3 py-8 text-center text-muted-foreground">
-                          No hay frascos abiertos registrados.
+                        <td colSpan={6}>
+                          <EstadoVacio texto="No hay frascos abiertos registrados. Usa el formulario de arriba para registrar uno." />
                         </td>
                       </tr>
                     )}
@@ -995,7 +1029,7 @@ function AdminPage() {
                       const porcentaje = d.ml_totales > 0 ? (d.ml_restantes / d.ml_totales) * 100 : 0;
                       const bajo = porcentaje <= 15 && !d.agotado;
                       return (
-                        <tr key={d.id} className="border-b border-border/50 align-top">
+                        <tr key={d.id} className="border-b border-border/50 align-top transition-colors hover:bg-card/40">
                           <td className="px-3 py-3">
                             {d.marca} {d.nombre}
                           </td>
@@ -1086,7 +1120,10 @@ function VentasTab({ pedidos }: { pedidos: Pedido[] }) {
           ["Últimos 7 días", totalSemana],
           ["Este mes", totalMes],
         ].map(([label, valor]) => (
-          <div key={label as string} className="rounded-lg border border-border bg-card/30 p-5">
+          <div
+            key={label as string}
+            className="rounded-lg border border-border bg-card/30 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-[0_18px_40px_-24px_rgba(180,146,76,0.5)]"
+          >
             <p className="label-caps text-xs text-muted-foreground">{label}</p>
             <p className="display-italic mt-2 text-3xl text-foreground">${(valor as number).toFixed(2)}</p>
           </div>
@@ -1155,8 +1192,8 @@ function ClientesTab({ pedidos }: { pedidos: Pedido[] }) {
         <tbody>
           {lista.length === 0 && (
             <tr>
-              <td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">
-                Todavía no hay clientes registrados.
+              <td colSpan={5}>
+                <EstadoVacio texto="Todavía no hay clientes registrados. Se arman solos a partir de los pedidos." />
               </td>
             </tr>
           )}
@@ -1168,14 +1205,9 @@ function ClientesTab({ pedidos }: { pedidos: Pedido[] }) {
               <td className="px-3 py-3 whitespace-nowrap">{fecha(c.ultimo)}</td>
               <td className="px-3 py-3 whitespace-nowrap">
                 {c.telefono && (
-                  <a
+                  <BotonWhatsApp
                     href={waLinkNumero(c.telefono, `Hola ${c.nombre}, te escribo de Fragancias Deluxe.`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-gold hover:underline"
-                  >
-                    Escribir por WhatsApp
-                  </a>
+                  />
                 )}
               </td>
             </tr>
