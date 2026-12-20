@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Splash de apertura: el anillo del logo se dibuja como trazo y luego el
- * lockup completo hace crossfade a relleno sólido — con las letras de "FD" y
- * del wordmark apareciendo una por una desde el negro, no de golpe — se
- * sostiene un momento y se desvanece para revelar el sitio. Una sola pasada
- * por carga (no es un loader en bucle) — Pausar/Reanudar y Repetir controlan
- * esa misma pasada mientras el splash sigue en pantalla.
+ * lockup completo hace crossfade a relleno sólido — con la foto real del
+ * negocio apareciendo con un fundido + acercamiento suave (no letra por
+ * letra: es una foto, no texto) y el wordmark apareciendo letra por letra
+ * desde el negro — se sostiene un momento y se desvanece para revelar el
+ * sitio. Una sola pasada por carga (no es un loader en bucle) — Pausar/
+ * Reanudar y Repetir controlan esa misma pasada mientras el splash sigue
+ * en pantalla.
  */
 
 const DRAW_MS = 1400;
@@ -18,12 +20,7 @@ const HOLD_START = CROSSFADE_START + CROSSFADE_MS;
 const FADEOUT_START = HOLD_START + HOLD_MS;
 const TOTAL_MS = FADEOUT_START + FADEOUT_MS;
 
-// Letras de "FD" (en el isotipo) y del wordmark: cada una aparece por separado,
-// en cascada, en vez de hacer fade-in todas juntas.
-const LETRAS_FD = ["F", "D"];
-const FD_STAGGER_MS = 90;
-const FD_LETRA_MS = 320;
-
+// El wordmark aparece letra por letra, en cascada, en vez de hacer fade-in de golpe.
 const WORDMARK = "FRAGANCIAS DELUXE".split("");
 const WORD_START_OFFSET = 140;
 const WORD_STAGGER_MS = 16;
@@ -42,7 +39,7 @@ export function BootLoader() {
   const grupoRef = useRef<HTMLDivElement>(null);
   const outlineRef = useRef<HTMLDivElement>(null);
   const filledRef = useRef<HTMLDivElement>(null);
-  const fdLetraRefs = useRef<(SVGTSpanElement | null)[]>([]);
+  const logoImgRef = useRef<HTMLImageElement>(null);
   const wordLetraRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   const rafRef = useRef<number>(0);
@@ -69,26 +66,20 @@ export function BootLoader() {
   useEffect(() => {
     if (!listo) return;
 
-    const letrasListas = (opacidad: string, y: string) => {
-      fdLetraRefs.current.forEach((el) => {
-        if (el) {
-          el.style.opacity = opacidad;
-          el.style.transform = `translateY(${y})`;
-        }
-      });
-      wordLetraRefs.current.forEach((el) => {
-        if (el) {
-          el.style.opacity = opacidad;
-          el.style.transform = `translateY(${y})`;
-        }
-      });
-    };
-
     if (reducido) {
       // Movimiento reducido: logo completo ya relleno, sin bucle, sin controles.
       if (filledRef.current) filledRef.current.style.opacity = "1";
       if (outlineRef.current) outlineRef.current.style.opacity = "0";
-      letrasListas("1", "0px");
+      if (logoImgRef.current) {
+        logoImgRef.current.style.opacity = "1";
+        logoImgRef.current.style.transform = "scale(1)";
+      }
+      wordLetraRefs.current.forEach((el) => {
+        if (el) {
+          el.style.opacity = "1";
+          el.style.transform = "translateY(0px)";
+        }
+      });
       const t = window.setTimeout(() => terminarRef.current(), 700);
       return () => window.clearTimeout(t);
     }
@@ -111,16 +102,13 @@ export function BootLoader() {
         t <= CROSSFADE_START ? 0 : ease(Math.min(1, (t - CROSSFADE_START) / CROSSFADE_MS));
       outline.style.opacity = `${1 - progresoFade}`;
       filled.style.opacity = `${progresoFade}`;
+      if (logoImgRef.current) {
+        logoImgRef.current.style.opacity = `${progresoFade}`;
+        logoImgRef.current.style.transform = `scale(${0.92 + 0.08 * progresoFade})`;
+      }
 
-      // "FD" y el wordmark aparecen letra por letra desde el negro, en cascada,
+      // El wordmark aparece letra por letra desde el negro, en cascada,
       // a partir del arranque del crossfade — no con el fade plano del grupo.
-      fdLetraRefs.current.forEach((el, i) => {
-        if (!el) return;
-        const inicioLetra = CROSSFADE_START + i * FD_STAGGER_MS;
-        const p = ease(clamp01((t - inicioLetra) / FD_LETRA_MS));
-        el.style.opacity = `${p}`;
-        el.style.transform = `translateY(${(1 - p) * 10}px)`;
-      });
       wordLetraRefs.current.forEach((el, i) => {
         if (!el) return;
         const inicioLetra = CROSSFADE_START + WORD_START_OFFSET + i * WORD_STAGGER_MS;
@@ -213,29 +201,16 @@ export function BootLoader() {
             </svg>
           </div>
           <div ref={filledRef} className="absolute inset-0 opacity-0">
-            <svg viewBox="0 0 200 200" className="h-full w-full" aria-hidden="true">
+            <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full" aria-hidden="true">
               <circle cx="100" cy="100" r="86" fill="none" stroke="var(--gold, #B08968)" strokeWidth="4" />
-              <text
-                x="100"
-                y="118"
-                textAnchor="middle"
-                style={{ fontFamily: "var(--font-serif-display)", fontWeight: 700 }}
-                fontSize="64"
-                fill="var(--foreground, #F2EFEA)"
-              >
-                {LETRAS_FD.map((letra, i) => (
-                  <tspan
-                    key={letra}
-                    ref={(el) => {
-                      fdLetraRefs.current[i] = el;
-                    }}
-                    style={{ opacity: 0 }}
-                  >
-                    {letra}
-                  </tspan>
-                ))}
-              </text>
             </svg>
+            <img
+              ref={logoImgRef}
+              src="/logo-fraganciasdeluxe.jpg?v=2"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-[13%] rounded-full object-cover opacity-0"
+            />
           </div>
         </div>
         <p
@@ -250,7 +225,7 @@ export function BootLoader() {
               }}
               style={{ opacity: 0, display: "inline-block" }}
             >
-              {letra === " " ? " " : letra}
+              {letra === " " ? " " : letra}
             </span>
           ))}
         </p>
